@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer}
 #intro.entering .intro-copy,#intro.entering .skip,#intro.entering .dim{opacity:0}
 .dim{position:absolute;left:1.2rem;bottom:1rem;font-size:.8rem;color:#6d8799}
 
-/* Hub (5 slides) */
+/* Hub (all slides) */
 #hub{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 35%,#132949 0%,var(--night) 72%);color:#e8eef2;display:none}
 #hub.on{display:block}
 #hubCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
@@ -102,6 +102,20 @@ input{display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid
 details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;margin-bottom:.6rem}
 summary{font:600 1.35rem 'Barlow Condensed';cursor:pointer}
 details ul{padding-left:1.2rem;margin-top:.5rem;display:grid;gap:.25rem;font-size:.95rem}
+.ivbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 1rem}
+.ivbar input{flex:1 1 14rem;width:auto;margin:0}
+.ivbar button{background:#fff;border:1px solid var(--line);border-radius:4px;padding:.5rem .8rem;color:var(--ink)}
+.ivbar button:hover{border-color:var(--cobalt);color:var(--cobalt)}
+.ivcount{flex-basis:100%;color:var(--steel);font-size:.88rem}
+.ivt{scroll-margin-top:4.5rem}
+.ivc{font:400 .9rem 'IBM Plex Sans',sans-serif;color:var(--steel);margin-left:.6rem;letter-spacing:0}
+details.qa{scroll-margin-top:5rem}
+details.qa summary{font:500 1.02rem/1.45 'IBM Plex Sans',sans-serif}
+details.qa[open] summary{color:var(--cobalt)}
+details.qa .ans{display:grid;gap:.5rem;margin-top:.6rem;font-size:.95rem;border-top:1px solid var(--line);padding-top:.6rem}
+details.qa .ans ul{margin-top:0}
+details.qa .tip{background:#fff6ea;border-left:3px solid var(--brass);padding:.45rem .75rem;border-radius:0 4px 4px 0}
+details.qa.pick{border-color:var(--brass);box-shadow:0 0 0 3px rgba(255,173,90,.4)}
 @media (max-width:820px){.proc{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#intro{transition:none}html{scroll-behavior:auto}}
 .dg .nd{stroke:#c8501e;stroke-width:2.5;fill:none;stroke-linecap:round}
@@ -128,7 +142,7 @@ table.mat th{background:#e1f4fa;font-weight:500}
   <button class="skip" id="skip">Skip intro</button>
   <div class="intro-copy">
     <img class="logo" src="workshop-logo.jpg" alt="CAD &amp; Manufacturing logo" width="84" height="84"><h1>CAD &amp; Manufacturing</h1>
-    <p>Watch the gear train assemble, then pick a slide: design, manufacturing, quality, calculation, notes, CAD tutorials, downloads or connect.</p>
+    <p>Watch the gear train assemble, then pick a slide: design, manufacturing, quality, calculation, notes, CAD tutorials, interview preparation, downloads or connect.</p>
     <button class="btn" id="enter">Enter the workshop</button>
   </div>
   <div class="dim">Drag to look around</div>
@@ -1043,6 +1057,216 @@ const CALCS=[
 ];
 const calcHtml=c=>`<div class="calc"><h4>${c.t}</h4><div class="fig">${FIG[c.fig]()}<small>${c.cap}</small></div><form onsubmit="return false">${c.f.map(([id,l,v,s])=>`<label>${l}<input id="${c.id}_${id}" type="number" step="${s||'any'}" min="0" value="${v}"></label>`).join('')}</form><dl class="out" id="${c.id}_out"></dl></div>`;
 
+/* ================= Interview preparation ================= */
+const IVQ=[
+{id:'basics',t:'Engineering basics',d:'Units, stress and strain, torque and power. Almost every technical round starts here.',q:[
+[`What is the difference between stress and strain?`,
+`<p>Stress is the internal resisting force per unit area, σ = F ÷ A. Its unit is N/mm², which is the same as MPa.</p><p>Strain is the change in length divided by the original length, ε = ΔL ÷ L. It is a ratio, so it has no unit.</p>`],
+[`State Hooke's law.`,
+`<p>Within the elastic limit, stress is proportional to strain: σ = E × ε. The constant E is Young's modulus. For steel it is about 200 GPa, for aluminium about 70 GPa.</p><p class="tip"><b>Tip:</b> Strictly, the straight line ends at the limit of proportionality, which lies just below the elastic limit.</p>`],
+[`What is factor of safety and how do you choose it?`,
+`<p>Factor of safety = failure stress ÷ working stress. For ductile metals the failure stress is usually the yield strength; for brittle metals such as cast iron it is the ultimate strength.</p><p>A higher factor is used when loads are uncertain, shock loads are present, the material is less consistent or a failure would hurt someone. Static machine parts often use about 1.5 to 3, and lifting equipment uses more, as its standard requires.</p>`],
+[`What is Poisson's ratio?`,
+`<p>When a bar is stretched it gets thinner. Poisson's ratio is lateral strain ÷ longitudinal strain (taken as a positive number). It is about 0.3 for steel and about 0.33 for aluminium.</p>`],
+[`What is the difference between mass and weight?`,
+`<p>Mass is the amount of matter, in kg, and does not change from place to place. Weight is the force of gravity on that mass, W = m × g, in newtons. A 10 kg part weighs about 98.1 N on Earth.</p>`],
+[`How are power, torque and speed related?`,
+`<p>P = 2πNT ÷ 60, with P in watts, N in rpm and T in N·m.</p><p>Example: a 7.5 kW motor at 1440 rpm gives T = 7500 × 60 ÷ (2π × 1440) ≈ 49.7 N·m. At the same power, a slower shaft carries more torque, so it needs a bigger diameter.</p>`],
+[`What is the difference between ductile and brittle materials?`,
+`<p>A ductile material, such as mild steel, copper or aluminium, stretches a lot and necks before it breaks, so it gives a warning. A brittle material, such as grey cast iron or glass, breaks with little or no plastic deformation and is weak in tension but strong in compression.</p>`],
+[`What are fatigue and creep?`,
+`<p>Fatigue is failure under repeated or fluctuating loads at a stress well below the ultimate strength. Cracks start at notches, sharp corners and rough surfaces, so shafts and springs are designed with fillets and good finish. Steel has an endurance limit below which it can survive a very large number of cycles.</p><p>Creep is slow, permanent deformation under a steady load over time, mostly at high temperature, as in turbine blades and boiler tubes.</p>`]]},
+{id:'materials',t:'Materials and heat treatment',d:'Steels, cast iron, mould steels and what each heat treatment does.',q:[
+[`What is the difference between steel and cast iron?`,
+`<p>Both are iron with carbon. Steel has up to about 2% carbon (most engineering steels have much less), and it is tough and can be forged, rolled and welded.</p><p>Cast iron has about 2 to 4% carbon. It melts more easily and flows well, so it is good for complex castings such as machine beds. Grey cast iron is brittle in tension but strong in compression and damps vibration well.</p>`],
+[`What is the difference between hardness, toughness and strength?`,
+`<ul><li>Hardness: resistance to indentation, scratching and wear. Measured in HRC, HB or HV.</li><li>Toughness: the energy a material absorbs before it fractures. Checked with Charpy or Izod impact tests.</li><li>Strength: the stress a material can carry, such as yield strength and ultimate tensile strength.</li></ul><p>A file is hard but not tough. A hammer handle must be tough.</p>`],
+[`Explain annealing, normalizing, hardening and tempering.`,
+`<ul><li>Annealing: heat above the critical temperature, hold, then cool slowly in the furnace. The steel becomes soft and ductile and internal stresses are relieved.</li><li>Normalizing: heat above the upper critical temperature and cool in still air. Grains become finer and the steel is a little stronger and harder than when annealed.</li><li>Hardening: heat above the critical temperature and quench in water or oil. Martensite forms, which is very hard but brittle.</li><li>Tempering: reheat hardened steel to a lower temperature (roughly 150 to 650 °C) and cool. Brittleness falls and toughness rises, with some loss of hardness.</li></ul>`],
+[`What is case hardening and where is it used?`,
+`<p>Case hardening makes a hard, wear-resistant surface while the core stays tough. Common methods are carburizing, nitriding, and induction or flame hardening. It is used for gears, cams, camshafts and pins that need a hard surface but must take shock loads.</p>`],
+[`What makes stainless steel stainless?`,
+`<p>It contains at least about 10.5% chromium. The chromium forms a thin, self-repairing oxide film on the surface that stops rusting. Grades such as 304 are used in food and chemical plant, and 420 is a hardenable stainless steel used for knives and some moulds.</p>`],
+[`What are EN8 and EN24 used for?`,
+`<p>EN8 (080M40) is a medium-carbon steel with about 0.4% carbon. It is used for shafts, studs, bolts and general machine parts.</p><p>EN24 (817M40) is a nickel-chromium-molybdenum alloy steel. It can be hardened through to high strength and is used for heavily loaded shafts, gears and axles.</p>`],
+[`Which steels are used for injection moulds?`,
+`<ul><li>P20: supplied pre-hardened to about 28 to 32 HRC, so it can be machined without heat treatment. Common for medium-volume moulds.</li><li>H13: a hot-work steel, hardened to about 48 to 52 HRC for long-running, high-volume moulds.</li><li>Stainless grades such as 420: for corrosive plastics like PVC, medical parts and mirror polish.</li></ul><p>Plates and parts that do not touch the plastic are often made from mild or medium-carbon steel.</p>`],
+[`How do you choose a material for a part?`,
+`<p>Start from the function: load and stress, wear, corrosion, temperature, weight and stiffness. Then check how it will be made (machining, casting, welding, moulding), the quantity and the cost. Finally check availability in the sizes you need. State the grade and heat treatment clearly on the drawing.</p>`]]},
+{id:'mfg',t:'Manufacturing and machining',d:'Lathe, milling, drilling, welding, casting and CNC basics.',q:[
+[`How do you calculate spindle speed?`,
+`<p>N = 1000 × V ÷ (π × D), where N is in rpm, V is the cutting speed in m/min and D is the work or cutter diameter in mm.</p><p>Example: V = 30 m/min and D = 10 mm gives N ≈ 955 rpm. Set the nearest machine speed below it. Cutting speed depends on the tool and work material, so take it from the tool maker's data.</p>`],
+[`Name the common lathe operations.`,
+`<p>Turning, facing, taper turning, grooving, parting off, chamfering, threading, knurling, drilling, boring and reaming. In turning the work rotates and the single-point tool feeds along it.</p>`],
+[`Why is coolant used in machining?`,
+`<p>It cools the tool and the work, lubricates the cut, flushes chips away and protects the surface from rust. The result is longer tool life, better surface finish and more accurate sizes, because the work does not grow from heat.</p>`],
+[`What is the difference between up milling and down milling?`,
+`<p>In up (conventional) milling the cutter turns against the feed. Each chip starts thin and ends thick, and the cutter tends to lift the work. It suits older machines with backlash in the leadscrew.</p><p>In down (climb) milling the cutter turns with the feed. Each chip starts thick, which gives a better finish and longer tool life, but the machine must have no backlash. CNC machines with ball screws usually climb mill.</p>`],
+[`What is the difference between drilling, reaming and boring?`,
+`<ul><li>Drilling makes a hole in solid material.</li><li>Reaming takes a small amount off a drilled hole to give an accurate size and a good finish.</li><li>Boring enlarges an existing hole with a single-point tool and can correct its position and straightness.</li></ul>`],
+[`What is the difference between welding, brazing and soldering?`,
+`<p>Welding melts the base metals and fuses them, usually with a filler. Brazing and soldering do not melt the base metal: the filler melts and flows into the joint. Brazing filler melts above about 450 °C, soldering filler below it. Welding gives the strongest joint.</p>`],
+[`Name some casting defects and their causes.`,
+`<ul><li>Blowholes: trapped gas from wet sand or poor venting.</li><li>Shrinkage cavity: no liquid metal to feed the casting as it shrinks. Fix with a riser.</li><li>Cold shut and misrun: metal too cold or poured too slowly, so streams do not fuse or the mould does not fill.</li><li>Hot tear: cracks while cooling because the mould resists shrinkage.</li><li>Sand inclusion: loose sand washed into the casting.</li></ul>`],
+[`What do G00, G01, G02, G03, M03 and M06 mean in CNC?`,
+`<ul><li>G00: rapid move. G01: straight-line cutting move at the feed rate.</li><li>G02 and G03: arcs, clockwise and counter-clockwise.</li><li>M03: spindle on clockwise. M05: spindle stop. M06: tool change. M08: coolant on. M30: program end and reset.</li></ul><p>These are common Fanuc-style codes. Exact meanings depend on the controller, so always check the machine manual.</p>`],
+[`What is the tap drill size for an M8 × 1.25 thread?`,
+`<p>Tap drill ≈ major diameter − pitch = 8 − 1.25 = 6.75 mm, so a 6.8 mm drill is used. For M10 × 1.5 it is 8.5 mm, and for M6 × 1 it is 5 mm.</p>`]]},
+{id:'fits',t:'Limits, fits and tolerances',d:'Tolerance, allowance, hole basis and reading H7/g6.',q:[
+[`What is the difference between tolerance and allowance?`,
+`<p>Tolerance is the permitted variation in one dimension: upper limit − lower limit.</p><p>Allowance is the intended difference between two mating parts at their maximum material sizes: smallest hole − largest shaft. It is positive for a clearance fit and negative for an interference fit.</p>`],
+[`Explain clearance, transition and interference fits.`,
+`<ul><li>Clearance fit: the shaft is always smaller than the hole. Example H7/g6 for sliding parts.</li><li>Transition fit: depending on the actual sizes there may be a small clearance or a small interference. Example H7/k6 for locating parts.</li><li>Interference fit: the shaft is always larger, so it is pressed in or the hole is heated. Example H7/p6 for bushes and gears on shafts.</li></ul>`],
+[`What does H7/g6 mean?`,
+`<p>Capital letters are holes and small letters are shafts. The letter gives the position of the tolerance zone and the number gives its size (the IT grade).</p><p>For Ø25: the H7 hole is 25.000 to 25.021 mm and the g6 shaft is 24.980 to 24.993 mm, so the clearance is 0.007 to 0.041 mm.</p>`],
+[`Why is the hole-basis system preferred?`,
+`<p>Holes are made with fixed-size tools such as drills and reamers and checked with fixed plug gauges. Keeping the hole at H and changing only the shaft letter means fewer tools and gauges. Shaft sizes are easy to change by turning or grinding.</p>`],
+[`How does a go / no-go gauge work?`,
+`<p>For a hole, the GO end is made to the lower limit and must enter. The NO GO end is made to the upper limit and must not enter. If GO enters and NO GO does not, the hole is within limits.</p><p>Taylor's principle: the GO gauge checks the whole form at once, and the NO GO gauge checks one size at a time.</p>`],
+[`What is the difference between unilateral and bilateral tolerance?`,
+`<p>Unilateral tolerance varies in one direction only, such as 20 +0.1/0. Bilateral tolerance varies both ways, such as 20 ±0.05. Fits normally use unilateral tolerances.</p>`],
+[`What is tolerance stack-up?`,
+`<p>When several dimensions add up to give one result, their tolerances add too. In the worst case the result can vary by the sum of all the tolerances. Dimensioning from a common datum (baseline dimensioning) instead of chaining dimensions keeps the stack short.</p>`]]},
+{id:'drawing',t:'Engineering drawing',d:'Projections, lines, sections, title block and surface finish.',q:[
+[`What is the difference between first-angle and third-angle projection?`,
+`<p>In first-angle projection the top view is drawn below the front view and the left view is drawn on the right. In third-angle projection the top view is above the front view and the right view is on the right.</p><p>India and Europe mainly use first angle; the USA uses third angle. Always check the projection symbol in the title block.</p>`],
+[`Name the main types of lines on a drawing.`,
+`<ul><li>Continuous thick: visible outlines and edges.</li><li>Continuous thin: dimension lines, leader lines and hatching.</li><li>Dashed: hidden edges.</li><li>Thin chain (long dash, dot): centre lines and lines of symmetry.</li><li>Chain thin with thick ends: cutting planes for sections.</li></ul>`],
+[`What types of section views are there?`,
+`<p>Full section, half section, offset section, aligned section, revolved and removed sections, and broken-out (partial) sections. Sections show internal features clearly without hidden lines.</p>`],
+[`What information is in a title block?`,
+`<p>Part name and number, material, scale, units, projection symbol, revision, general tolerances, sheet size, drawn and checked by, and the date. Before making a part, check the revision, units, material, heat treatment and notes.</p>`],
+[`What do N7 and Ra 1.6 mean?`,
+`<p>Ra is the average deviation of the surface profile from its mean line, in micrometres. N grades are an older way of writing it: N6 = 0.8 µm, N7 = 1.6 µm, N8 = 3.2 µm. So N7 and Ra 1.6 mean the same finish, typical of good turning or fine milling.</p>`],
+[`What is the difference between chain and baseline dimensioning?`,
+`<p>Chain dimensioning gives each feature from the one before it, so tolerances add up along the chain. Baseline dimensioning gives every feature from one datum, so each dimension carries only its own tolerance. Use baseline where position matters.</p>`]]},
+{id:'gdt',t:'GD&amp;T',d:'Symbols, datums, MMC and bonus tolerance. The detailed notes are on the Notes slide.',q:[
+[`What is GD&amp;T and why is it used?`,
+`<p>Geometric dimensioning and tolerancing is a symbol language for how much a feature may vary in form, orientation, location and runout, measured from datums. It states the function of the part, gives the shop the largest tolerance that still works and makes inspection repeatable. The standards are ASME Y14.5 and ISO 1101.</p>`],
+[`How many GD&amp;T symbols are there?`,
+`<p>Traditionally 14, in five groups: form (straightness, flatness, circularity, cylindricity), profile (line, surface), orientation (perpendicularity, angularity, parallelism), location (position, concentricity, symmetry) and runout (circular, total).</p><p>ASME Y14.5-2018 removed concentricity and symmetry, leaving 12. ISO 1101 still uses them.</p>`],
+[`How do you read a feature control frame?`,
+`<p>Left to right: the symbol, then the tolerance (with Ø if the zone is cylindrical, and a modifier such as Ⓜ for MMC), then the datums in order of precedence: primary, secondary, tertiary.</p><p>Example: position, Ø0.2 Ⓜ, A, B, C means the hole axis must lie in a Ø0.2 cylinder at MMC, located from datums A, B and C.</p>`],
+[`What is a datum and what is the 3-2-1 rule?`,
+`<p>A datum is a theoretically exact plane, axis or point that measurements start from. It is set up from a real datum feature on the part.</p><p>3-2-1: the primary datum touches the part at three points, the secondary at two and the tertiary at one. Together they remove all six degrees of freedom so the part sits the same way every time.</p>`],
+[`Explain MMC, LMC and RFS.`,
+`<ul><li>MMC (maximum material condition): the size with the most material, which is the largest shaft or the smallest hole.</li><li>LMC (least material condition): the smallest shaft or the largest hole.</li><li>RFS (regardless of feature size): the geometric tolerance stays the same at any size. This is the default when no modifier is shown.</li></ul>`],
+[`What is bonus tolerance? Give an example.`,
+`<p>When a tolerance is applied at MMC, the feature gains extra tolerance as it moves away from MMC.</p><p>Example: a hole Ø10.0 to Ø10.4 with position Ø0.2 at MMC. At Ø10.0 the position tolerance is 0.2. If the hole is made at Ø10.3, the bonus is 0.3 and the total position tolerance is 0.5.</p>`],
+[`What is virtual condition?`,
+`<p>The worst-case boundary made by size and geometric tolerance together. For a hole: MMC size − geometric tolerance. For a shaft: MMC size + geometric tolerance. In the example above the hole's virtual condition is 10.0 − 0.2 = Ø9.8, which is the pin size for a functional gauge.</p>`],
+[`What is the difference between flatness and parallelism?`,
+`<p>Flatness controls one surface by itself and needs no datum. Parallelism controls a surface relative to a datum, so it also limits flatness. A plate can be perfectly flat but tilted; only parallelism would catch the tilt.</p>`],
+[`Why is a position tolerance better than ± coordinates for holes?`,
+`<p>± coordinates give a square zone, but the hole only needs to be within a distance of its true position in any direction. A round position zone that touches the corners of that square has about 57% more area, so more good parts pass. It also links the tolerance to datums and allows MMC bonus.</p>`],
+[`What is Rule #1 (the envelope principle)?`,
+`<p>In ASME Y14.5, a feature of size may not go beyond a perfect form boundary at MMC. A shaft at its largest size must be perfectly straight, and form error is only allowed as it gets smaller. ISO works the other way by default (independency principle, ISO 8015) and needs the Ⓔ symbol to apply the envelope.</p>`]]},
+{id:'cad',t:'SolidWorks and CAD modelling',d:'Sketches, features, assemblies, drawings and file formats.',q:[
+[`What is parametric modelling and design intent?`,
+`<p>In parametric modelling, dimensions and relations drive the geometry, so changing one value updates the model, the assembly and the drawing. Design intent is how the model should behave when it changes: for example, holes stay centred, or a wall stays a fixed thickness. Good relations and dimensions capture that intent.</p>`],
+[`What do the sketch colours mean in SolidWorks?`,
+`<p>Blue: under-defined, it can still move. Black: fully defined by dimensions and relations. Red: over-defined, with conflicting relations or dimensions. Aim for fully defined sketches so the model rebuilds predictably.</p>`],
+[`What is the difference between sweep and loft?`,
+`<p>Sweep moves one profile along a path, such as a spring, a handrail or a pipe. Loft blends between two or more different profiles, such as a bottle neck or a duct that goes from square to round. Guide curves help control the shape in both.</p>`],
+[`Name the main part features you use.`,
+`<p>Extruded Boss/Base and Cut, Revolved Boss and Cut, Sweep, Loft, Fillet, Chamfer, Hole Wizard, Shell, Rib, Draft, Linear and Circular Pattern, and Mirror.</p>`],
+[`Which mates do you use in assemblies?`,
+`<ul><li>Standard: coincident, parallel, perpendicular, tangent, concentric, distance, angle and lock.</li><li>Advanced: width, symmetric, limit distance and limit angle, path and profile centre.</li><li>Mechanical: gear, rack and pinion, screw, cam, hinge, slot and universal joint.</li></ul><p>Fix the first part and fully constrain the rest unless they are meant to move.</p>`],
+[`What is the difference between bottom-up and top-down assembly?`,
+`<p>Bottom-up: parts are modelled on their own, then brought into the assembly and mated. This is the most common way. Top-down: parts are created or edited inside the assembly, referencing other parts, so they update together. It is useful for covers, brackets and moulds, but external references must be managed carefully.</p>`],
+[`What are configurations and design tables?`,
+`<p>Configurations are versions of one part or assembly with different sizes or suppressed features, such as M6, M8 and M10 versions of one bolt. A design table is an Excel sheet that drives the configurations, which is quick for a family of standard parts.</p>`],
+[`What file formats do you know?`,
+`<p>SolidWorks: .SLDPRT (part), .SLDASM (assembly), .SLDDRW (drawing). Neutral formats for sharing: STEP (.step or .stp), IGES (.igs) and Parasolid (.x_t). STL is a triangle mesh for 3D printing, and DXF or DWG for 2D drawings and laser cutting.</p>`],
+[`How do you check a model before releasing it?`,
+`<p>Check that sketches are fully defined, there are no rebuild errors, the mass and material are set, there is no interference in the assembly (Interference Detection), drafts are correct for moulded or cast parts (Draft Analysis), and the drawing has every dimension, tolerance and note needed to make and check the part.</p>`],
+[`What is K-factor in sheet metal?`,
+`<p>K-factor is the position of the neutral axis as a fraction of the sheet thickness. It sets the bend allowance, which decides the flat pattern length. It is usually between about 0.3 and 0.5 and depends on the material, bend radius and process, so the shop's value should be used.</p>`]]},
+{id:'quality',t:'Metrology and quality',d:'Instruments, least count, calibration, QA and QC tools.',q:[
+[`What is the least count of a vernier caliper and a micrometer?`,
+`<p>Vernier: one main scale division − one vernier scale division. With 1 mm main divisions and 50 vernier divisions over 49 mm, the least count is 1 ÷ 50 = 0.02 mm.</p><p>Micrometer: pitch ÷ thimble divisions = 0.5 ÷ 50 = 0.01 mm.</p>`],
+[`What is zero error and how do you correct it?`,
+`<p>Zero error is the reading when the jaws or anvils are closed. It is positive if the zero is past the main zero and negative if it is behind. Correct reading = observed reading − zero error, keeping the sign.</p>`],
+[`What is the difference between accuracy and precision?`,
+`<p>Accuracy is how close a measurement is to the true value. Precision is how close repeated measurements are to each other. An instrument can be precise but not accurate if it has a constant error, which calibration corrects.</p>`],
+[`What is calibration?`,
+`<p>Comparing an instrument against a reference standard of known value, which is traceable to a national standard, and recording or correcting the error. Instruments carry a calibration label with the due date; an instrument past its due date must not be used.</p>`],
+[`What is the difference between QA and QC?`,
+`<p>Quality assurance is about the process: planning, procedures, training and audits that prevent defects. Quality control is about the product: inspecting and testing parts to find defects. QA prevents, QC detects.</p>`],
+[`What are the 7 QC tools?`,
+`<p>Check sheet, Pareto chart, cause-and-effect (fishbone) diagram, histogram, scatter diagram, control chart, and stratification (some lists use a flow chart instead).</p>`],
+[`What do 5S, Kaizen and Poka-yoke mean?`,
+`<ul><li>5S: Sort, Set in order, Shine, Standardize, Sustain. A clean, organised workplace.</li><li>Kaizen: small, continuous improvements made by everyone.</li><li>Poka-yoke: mistake-proofing, such as a fixture that only accepts the part the right way round.</li></ul>`],
+[`What are Cp and Cpk?`,
+`<p>Both compare the process spread with the tolerance. Cp = (USL − LSL) ÷ 6σ shows how capable the process could be. Cpk = the smaller of (USL − mean) ÷ 3σ and (mean − LSL) ÷ 3σ, so it also shows whether the process is centred. Many customers ask for Cpk of at least 1.33.</p>`],
+[`What is FMEA?`,
+`<p>Failure Mode and Effects Analysis lists how a design or process could fail, the effect, the cause and the current controls. Each is rated for severity, occurrence and detection. The older method multiplies them into an RPN; the AIAG-VDA handbook of 2019 uses Action Priority instead. The highest risks get actions first.</p>`]]},
+{id:'mould',t:'Injection moulding and mould design',d:'Mould parts, gates, draft, shrinkage, tonnage and defects.',q:[
+[`Name the main parts of an injection mould.`,
+`<p>Core and cavity, sprue bush, locating ring, runner and gate, guide pillars and bushes, ejector pins, ejector and ejector retainer plates, return pins, cooling channels, support pillars, and the top and bottom clamp plates.</p>`],
+[`What is the difference between a two-plate and a three-plate mould?`,
+`<p>A two-plate mould has one parting line; the runner and the part come out together and the gate is usually at the edge. A three-plate mould has a second opening that separates the runner from the part, so pin-point gates can be placed on the top of the part and the runner is removed automatically.</p>`],
+[`What types of gates are there?`,
+`<p>Edge (side) gate, submarine or tunnel gate, pin-point gate, fan gate, film gate, direct or sprue gate, diaphragm gate, and hot-runner valve or tip gates. The gate is placed at the thickest section so the part can be packed, and away from areas that must look good.</p>`],
+[`Why is draft needed and how much?`,
+`<p>Draft is a taper on faces in the direction of mould opening, so the part releases without scratches or sticking. About 1° to 2° is common; 0.5° is a usual minimum on smooth faces, and textured faces need more, roughly 1° to 1.5° extra for each 0.025 mm of texture depth.</p>`],
+[`What is shrinkage and how is it handled?`,
+`<p>Plastic shrinks as it cools, so the cavity is made larger than the part by the material's shrinkage. Typical values are about 0.4 to 0.7% for ABS and 1 to 2.5% for PP. Use the material supplier's value and keep wall thickness even so shrinkage is uniform.</p>`],
+[`How do you estimate clamp tonnage?`,
+`<p>Clamp force = projected area of the parts and runner × cavity pressure, plus a margin of about 10 to 20%.</p><p>Example: 100 cm² projected area × 400 kg/cm² = 40,000 kg, so about 40 t, or about 45 to 50 t with the margin. Cavity pressure depends on the material, wall thickness and flow length, so use mould flow results or supplier data where you can.</p>`],
+[`What are sink marks and how do you avoid them?`,
+`<p>Sink marks are dents over thick sections where the inside keeps shrinking after the skin has frozen. Keep walls uniform, make ribs about 50 to 60% of the wall thickness, core out thick bosses, gate into the thick section and hold the packing pressure longer.</p>`],
+[`What causes short shot, flash and burn marks?`,
+`<ul><li>Short shot: not enough material, pressure or temperature, or trapped air. Increase shot size or pressure, raise melt temperature, or enlarge the gate.</li><li>Flash: plastic escapes at the parting line because of low clamp force, worn shut-offs or too much pressure.</li><li>Burn marks: trapped air is compressed and burns the plastic. Add or clean vents and reduce injection speed.</li></ul>`],
+[`Why does the mould need vents?`,
+`<p>Air in the cavity must escape as plastic fills it, or it causes short shots and burn marks. Vents are very shallow slots, roughly 0.01 to 0.05 mm deep depending on the plastic, so air escapes but plastic does not. Thin-flowing plastics such as nylon need the shallowest vents.</p>`],
+[`How do you mould an undercut?`,
+`<p>An undercut is a feature that stops the part coming straight out. External undercuts use side actions (sliders) moved by angle pins or cylinders. Internal undercuts use lifters on the ejector plate, collapsible cores or unscrewing cores for threads. Small, flexible undercuts can sometimes be stripped off.</p>`],
+[`What is the difference between a hot runner and a cold runner?`,
+`<p>A cold runner solidifies with each shot and is removed as scrap or regrind. A hot runner keeps the plastic molten in a heated manifold, so there is no runner waste and the cycle can be shorter, but the mould costs more and needs temperature control and maintenance.</p>`]]},
+{id:'shop',t:'Troubleshooting and safety',d:'Practical questions where they check how you think on the shop floor.',q:[
+[`A drilled hole is oversized. What would you check?`,
+`<p>First make sure the measurement is right. Then check the drill: correct size, sharp, and both lips ground to equal length and angle. Check spindle and chuck runout, whether the work is clamped firmly, the feed and speed, and whether a centre or pilot hole was used. If the size must be accurate, drill undersize and ream.</p>`],
+[`A bearing is running hot. What could be the cause?`,
+`<p>Too much or too little grease, the wrong lubricant, contamination, misalignment, too tight a fit or preload, belt tension too high, or a damaged bearing. Stop and isolate the machine safely, check temperature, noise and vibration, look at the lubrication and alignment, and record what you find.</p>`],
+[`A part fails inspection. What is your first action?`,
+`<p>Stop and contain: tag and separate the part and any others made the same way so they cannot move on. Inform the supervisor or quality team. Recheck the measurement with a calibrated instrument. Then find the root cause, for example with 5 Whys or a fishbone diagram, and fix it before restarting.</p>`],
+[`The drawing and a verbal instruction do not match. What do you do?`,
+`<p>Follow the latest released drawing and do not change it on a verbal instruction. Ask the supervisor or design engineer to confirm, and get the change in writing through a revised drawing or change note before making the part.</p>`],
+[`What is lockout/tagout?`,
+`<p>Before maintenance, every energy source (electrical, hydraulic, pneumatic, stored springs and gravity) is switched off and locked, and a tag with your name is fitted. You then test that the machine cannot start before working. Only the person who fitted the lock removes it.</p>`],
+[`What is the difference between preventive, predictive and breakdown maintenance?`,
+`<ul><li>Breakdown: repair after the machine fails.</li><li>Preventive: scheduled work, such as lubrication and part replacement at fixed intervals.</li><li>Predictive: work planned from the machine's condition, such as vibration, temperature or oil analysis.</li></ul>`],
+[`What safety rules do you follow on a lathe or drilling machine?`,
+`<p>Wear safety glasses and safety shoes, tie back long hair and remove loose clothing and jewellery. Do not wear gloves near rotating parts. Clamp the work; never hold it by hand while drilling. Keep guards in place, never leave the chuck key in the chuck, and stop the machine before measuring or clearing chips.</p>`]]},
+{id:'hr',t:'HR and general',d:'The questions in every interview. Prepare true answers with one example each.',q:[
+[`Tell me about yourself.`,
+`<p>Keep it to 45 to 60 seconds: your qualification and year, two or three subjects or skills that fit the job, one real project, internship or workshop task, and the role you want.</p><p class="tip"><b>Template:</b> "I completed a Diploma in Mechanical Engineering in [year]. I enjoy [design or manufacturing], and I use [SolidWorks, AutoCAD, measuring instruments]. In [project or training] I [one specific task and result]. I'm looking for a role where I can apply this and keep learning."</p>`],
+[`Why did you choose mechanical engineering?`,
+`<p>Give a real reason and connect it to the job: for example, you like seeing how machines and parts are made, and you enjoy turning a drawing into a real part. A short story from your college workshop or a project makes it believable.</p>`],
+[`What are your strengths and weaknesses?`,
+`<p>For each strength, give one example that proves it, such as finishing a SolidWorks project on time or finding the cause of a fault.</p><p>For a weakness, choose a real one that does not block the job, and say what you are doing about it. For example: "I was slow in AutoCAD, so I practise drawings every day and now use shortcuts."</p>`],
+[`Why should we hire you?`,
+`<p>Link three things to the job description: the basics you know, the tools you can use, and your attitude to learning and safety. Keep it short and specific to this company.</p>`],
+[`Where do you see yourself in five years?`,
+`<p>Show that you want to grow in this field: for example, becoming strong in design or tool room work, handling projects on your own, and taking on more responsibility in the company.</p>`],
+[`What are your salary expectations?`,
+`<p>Research the usual range for the role and city first. Say you are flexible and ask about the range for the role and the full package. If you must give a number, give a realistic range.</p>`],
+[`What if you do not know the answer to a technical question?`,
+`<p>Say so honestly, explain what you do know about the topic and how you would find the answer, for example from the standard, the drawing or a senior engineer. Never guess with confidence.</p>`],
+[`What questions should I ask the interviewer?`,
+`<p>Ask about the work: what a normal day looks like, what software and machines the team uses, what training is given to new joiners, and how performance is reviewed. Avoid asking only about salary and leave in the first round.</p>`]]}
+];
+const IVN=IVQ.reduce((s,t)=>s+t.q.length,0);
+const ivPage=()=>page('Interview','Questions with model answers for mechanical, CAD and manufacturing interviews. Read a question, answer it aloud, then open the answer and compare.',
+ '<h3>How to answer a technical question</h3>'+steps([['Define it in one sentence','Start with a clear definition, with the formula and unit if there is one.'],['Explain how it works','Say why it matters or how it behaves, in simple words.'],['Give a real example','A machine, part or project from your workshop, internship or CAD work.'],['Add a check or limit','Mention a tolerance, safety point or quality check where it fits.'],['For a problem question','Go in order: make it safe, look at the symptoms, list likely causes, test, fix, then record it.']])+
+ `<div class="ivbar"><input id="ivQ" type="search" placeholder="Search questions, e.g. fit, draft, MMC" aria-label="Search interview questions"><button type="button" id="ivRand">Random question</button><button type="button" id="ivOpen">Open all</button><button type="button" id="ivShut">Close all</button><span class="ivcount" id="ivCount" aria-live="polite">${IVN} questions in ${IVQ.length} topics</span></div>`+
+ jump(IVQ.map(t=>['iv-'+t.id,t.t]))+
+ IVQ.map(t=>`<section class="ivt" id="iv-${t.id}"><h3>${t.t}<span class="ivc">${t.q.length} questions</span></h3><p class="sub">${t.d}</p>${t.q.map(([q,a],j)=>`<details class="qa" id="iv-${t.id}-${j+1}"><summary>${q}</summary><div class="ans">${a}</div></details>`).join('')}</section>`).join('')+
+ '<p class="note" id="ivNone" hidden>No question matches that search. Try a shorter word.</p>'+
+ '<h3>Take it with you</h3><div class="grid"><div class="tool dl"><span class="tag">PPTX 91 KB</span><h4>Diploma Mechanical Engineer Interview Preparation</h4><p>The full slide deck with formulas, workshop topics, HR questions and two mock interview rounds.</p><div><a class="get" href="Diploma_Mechanical_Engineer_Interview_Preparation_Complete.pptx" download>Download PPTX</a></div></div><div class="tool"><h4>Revise GD&amp;T</h4><p>The Notes slide has a note for every GD&amp;T symbol with its tolerance zone drawn out, and the Calculation slide has working calculators for the formulas above.</p></div></div>'+
+ '<p class="note" style="margin-top:1.2rem">Model answers are a starting point. Say them in your own words and back them with your own examples. Never claim a skill or experience you do not have.</p>');
+
 /* ================= Slides ================= */
 const SLIDES=[
 {name:'Design',desc:'Design process, machine families, machine concepts and elements.',html:()=>page('Design','How a machine idea becomes a design a shop can build: the process, the families of machines, and the parts they are made from.',
@@ -1095,6 +1319,7 @@ const SLIDES=[
  '<h3>Common moulding defects</h3>'+cards([['Short shot','The cavity does not fill. Raise injection pressure or melt temperature, or enlarge the gate.'],['Flash','Thin extra plastic at the parting line. Check clamp force and how well the halves fit.'],['Sink marks','Dents over thick sections. Thin the section and hold the packing pressure longer.'],['Warpage','The part bends after ejection. Cool evenly and keep the walls uniform.'],['Weld lines','Lines where two flows meet. Raise the melt temperature or move the gate.'],['Burn marks','Dark spots from trapped air. Add vents.']])+
  '<p class="note">The full troubleshooting deck is on the Downloads slide.</p>'+
  '<h3>Practice projects</h3>'+cards([['1. L-bracket','Sketch, extrude, add two holes and a fillet. Then make the drawing.'],['2. Flange','Revolve a profile, cut a bolt-hole circle and add a pattern.'],['3. Shaft with keyway','Use a revolve, a keyway cut and a chamfer. Add a fit tolerance.'],['4. Simple vice','Model three parts, add mates and check the motion.'],['5. Moulded cap','Shell a cap, add draft and ribs, then split core and cavity.']]))},
+{name:'Interview',desc:'Interview questions with model answers, by topic, with search and practice.',html:ivPage},
 {name:'Downloads',desc:'Slide decks and PDFs from the channel. Free to download.',html:()=>page('Downloads','Slide decks and PDFs from the channel, grouped by topic. Tap Download to save a file.',DLHTML)},
 {name:'Connect',desc:'Instagram, Facebook, sharing and installing this site as an app.',html:()=>page('Connect','Follow the channel, ask for a topic, and keep this website on your phone or computer.',
  '<h3>Follow</h3><div class="grid">'+
@@ -1141,6 +1366,15 @@ const DLHTML="<h3>CAD tutorials</h3><p class=\"sub\">Step-by-step decks from the
   ()=>{const g=new THREE.Group(),pl=box(2.4,.06,2.4,0x1b8fb8,0,-.6,0);pl.material.transparent=true;pl.material.opacity=.55;g.add(pl);
     const cy=edge(new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,1.3,36),mk(0xffad5a,.4,.4)),.35);cy.position.set(.1,.07,0);g.add(cy);
     [[0xd33a3a,1,0,0],[0x3aa655,0,1,0],[0x4f86ff,0,0,1]].forEach(([c,x,y,z])=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,8),mk(c,.1,.5));a.position.set(-1.2+x*.5,-.6+y*.5,-1.2+z*.5);if(x)a.rotation.z=Math.PI/2;if(z)a.rotation.x=Math.PI/2;g.add(a)});return g},
+  /* Interview: speech bubble with a question mark */
+  ()=>{const g=new THREE.Group(),s=new THREE.Shape(),w=1.1,h=.8,r=.3;
+    s.moveTo(-w+r,-h);s.lineTo(-.55,-h);s.lineTo(-.7,-h-.55);s.lineTo(-.15,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);
+    s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h);
+    const geo=new THREE.ExtrudeGeometry(s,{depth:.35,bevelEnabled:false});geo.translate(0,.2,-.175);g.add(edge(new THREE.Mesh(geo,mk(0x1b8fb8,.35,.45)),.5));
+    const q=new THREE.Group(),m=mk(0xffad5a,.3,.4),arc=new THREE.Mesh(new THREE.TorusGeometry(.28,.08,12,32,Math.PI*1.5),m);arc.rotation.z=-Math.PI/2;arc.position.y=.45;q.add(arc);
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.26,12),m);st.position.y=.04;q.add(st);
+    const dt=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),m);dt.position.y=-.24;q.add(dt);
+    const q2=q.clone();q.position.z=.26;q2.position.z=-.26;q2.rotation.y=Math.PI;g.add(q,q2);return g},
   /* Downloads: stack of files with a download arrow */
   ()=>{const g=new THREE.Group();g.add(box(1.9,.28,1.4,0xdde6ec,0,-.95,0));g.add(box(1.9,.28,1.4,0x1b8fb8,0,-.62,0));g.add(box(1.9,.28,1.4,0xf1ece0,0,-.29,0));
     const sh=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.9,20),mk(0xffad5a,.3,.4));sh.position.y=.95;g.add(sh);
@@ -1221,7 +1455,7 @@ const DLHTML="<h3>CAD tutorials</h3><p class=\"sub\">Step-by-step decks from the
     $('dBody').innerHTML=SLIDES[i].html();
     $('detail').classList.add('on');$('detail').scrollTop=0;
     document.querySelectorAll('#dNav button').forEach((b,j)=>b.setAttribute('aria-current',j===i));
-    if(i===3)wireCalc();if(i===7)wireShare();
+    const nm=SLIDES[i].name;if(nm==='Calculation')wireCalc();if(nm==='Connect')wireShare();if(nm==='Interview')wireIv();
     idx=i;ui();
   }
   function openSlide(i){running=false;$('hub').classList.remove('on');showDetail(i)}
@@ -1231,6 +1465,20 @@ const DLHTML="<h3>CAD tutorials</h3><p class=\"sub\">Step-by-step decks from the
     tgt=(base+d)*STEP;start();
   }
 
+  function wireIv(){
+    const q=$('ivQ'),all=[...document.querySelectorAll('#dBody details.qa')],secs=[...document.querySelectorAll('#dBody .ivt')];
+    const vis=()=>all.filter(d=>!d.hidden);
+    const filt=()=>{const t=q.value.trim().toLowerCase();let n=0;
+      all.forEach(d=>{const ok=!t||d.textContent.toLowerCase().includes(t);d.hidden=!ok;if(ok)n++});
+      secs.forEach(s=>{s.hidden=!s.querySelector('details.qa:not([hidden])')});
+      $('ivNone').hidden=n>0;
+      $('ivCount').textContent=t?n+' of '+all.length+' questions match':all.length+' questions in '+secs.length+' topics'};
+    q.addEventListener('input',filt);
+    $('ivOpen').onclick=()=>vis().forEach(d=>d.open=true);
+    $('ivShut').onclick=()=>all.forEach(d=>d.open=false);
+    $('ivRand').onclick=()=>{const v=vis();if(!v.length)return;all.forEach(d=>{d.classList.remove('pick');d.open=false});
+      const d=v[Math.floor(Math.random()*v.length)];d.classList.add('pick');d.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});d.querySelector('summary').focus({preventScroll:true})};
+  }
   function wireShare(){const b=$('shareBtn');if(!b)return;b.onclick=async()=>{const m=$('shareMsg'),u=location.href.split('#')[0];try{if(navigator.share){await navigator.share({title:'CAD & Manufacturing',url:u})}else{await navigator.clipboard.writeText(u);m.textContent=' Link copied.'}}catch(e){if(!e||e.name!=='AbortError')m.textContent=' Could not share. Copy the address from the browser.'}}}
   function wireCalc(){
     CALCS.forEach(c=>{

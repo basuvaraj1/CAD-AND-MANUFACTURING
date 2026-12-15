@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "cad-manufacturing-v4";
+const CACHE_NAME = "cad-manufacturing-v5";
 
 const APP_FILES = [
   "./",
