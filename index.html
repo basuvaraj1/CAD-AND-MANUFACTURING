@@ -117,7 +117,7 @@ table.mat th{background:#e1f4fa;font-weight:500}
 .note{color:var(--steel);font-size:.88rem}
 .sub{color:var(--steel);max-width:44rem;margin:-.4rem 0 1rem}
 .classic{position:absolute;top:1rem;right:1.2rem;color:#b6c8d4;border:1px solid #3a5568;border-radius:4px;padding:.4rem .8rem;text-decoration:none;font-size:.9rem}.classic:hover{color:#fff;border-color:#46d7ff}
-.logo{display:block;margin:0 auto .8rem;border-radius:50%;object-fit:contain;background:#0a1628;border:2px solid #2a405e}.brand{display:flex;align-items:center;gap:.55rem}.brand img{border-radius:50%;object-fit:contain}</style>
+.logo{display:block;margin:0 auto .8rem;border-radius:50%;object-fit:contain;background:#0a1628;border:2px solid #2a405e}.brand{display:flex;align-items:center;gap:.55rem}.brand img{border-radius:50%;object-fit:contain}.get{display:inline-block;margin:.5rem .5rem 0 0;padding:.5rem 1rem;border-radius:4px;background:var(--brass);color:#172033;text-decoration:none;font-weight:500;font-size:.92rem;border:1px solid var(--brass);font-family:inherit;cursor:pointer}.get:hover{background:#ffbf80}.get.alt{background:#fff;border-color:var(--line);color:var(--ink)}.get.alt:hover{border-color:var(--cobalt);color:var(--cobalt)}.dl{display:flex;flex-direction:column}.dl p{flex:1}.tool .tag{margin-bottom:.4rem}.sub{color:var(--steel);margin:-.4rem 0 .8rem;max-width:44rem}.tabs{flex-wrap:wrap}</style>
 </head>
 <body>
 
@@ -128,7 +128,7 @@ table.mat th{background:#e1f4fa;font-weight:500}
   <button class="skip" id="skip">Skip intro</button>
   <div class="intro-copy">
     <img class="logo" src="workshop-logo.jpg" alt="CAD &amp; Manufacturing logo" width="84" height="84"><h1>CAD &amp; Manufacturing</h1>
-    <p>Watch the gear train assemble, then pick a slide: design, manufacturing, quality, calculation or notes.</p>
+    <p>Watch the gear train assemble, then pick a slide: design, manufacturing, quality, calculation, notes, CAD tutorials, downloads or connect.</p>
     <button class="btn" id="enter">Enter the workshop</button>
   </div>
   <div class="dim">Drag to look around</div>
@@ -581,6 +581,36 @@ const PROC=[
  keys:['Typical roughness Ra: turning and milling about 0.8 to 6.3 µm, grinding about 0.1 to 1.6 µm.','Anodising is for aluminium; zinc plating protects steel; black oxide gives light protection.','Shot peening improves fatigue life.']}
 ];
 
+/* ================= CAD, downloads and connect figures ================= */
+const treeRows=a=>a.map(([n,l],i)=>`<rect x="${20+l*12}" y="${26+i*26}" width="9" height="9" rx="2" class="o ${l?'sky':'br'}"/>`+T2(36+l*12,35+i*26,n,'start')).join('');
+Object.assign(FIG,{
+skcon:()=>svg('A SolidWorks sketch with relations and dimensions',
+  R(50,44,150,100,'air')+C(125,94,22,'air')+Ln(125,76,125,112,'dash')+Ln(107,94,143,94,'dash')+
+  '<path d="M28 44V144M22 44H34M22 144H34M50 166H200M50 160V172M200 160V172" class="axis"/>'+
+  '<text transform="rotate(-90 17 94)" x="17" y="94" text-anchor="middle">50 mm</text>'+T2(125,184,'75 mm')+
+  L(170,44,252,24,'Horizontal edge')+L(200,70,252,58,'Vertical edge')+L(147,94,252,92,'Diameter 44 mm')+L(125,94,252,126,'Centre: midpoint')+
+  '<path d="M252 166h20" style="stroke:#1d4fd8;stroke-width:2"/>'+T2(278,170,'Blue: still free to move','start')+
+  '<path d="M252 186h20" style="stroke:#14222e;stroke-width:2"/>'+T2(278,190,'Black: fully defined','start')),
+ftree:()=>svg('A SolidWorks feature tree and the part it builds',
+  R(10,10,150,208,'air')+treeRows([['Part1',0],['Sketch1',1],['Boss-Extrude1',1],['Sketch2',1],['Cut-Extrude1',1],['Fillet1',1],['LPattern1',1]])+
+  Iso(215,150,100,50,55,'st')+'<ellipse cx="265" cy="135" rx="14" ry="5.5" class="o dk"/><ellipse cx="320" cy="135" rx="14" ry="5.5" class="o dk"/>'+'<path d="M315 150V200" class="nd"/>'+
+  L(265,135,240,92,'Cut-Extrude')+L(320,135,350,98,'Pattern')+L(315,178,372,205,'Fillet')+L(250,192,300,220,'Boss-Extrude')),
+mould:()=>svg('Cross-section of a two-plate injection mould',
+  R(20,14,230,16,'dk')+R(20,30,70,46,'st')+R(180,30,70,46,'st')+R(90,30,90,20,'st')+R(90,50,90,26,'hot')+P('126,14 138,14 136,50 128,50','hot')+
+  '<path d="M20 76H250" class="dash"/>'+R(20,76,230,40,'st')+R(105,62,60,14,'st')+R(70,116,130,10,'st')+R(70,126,130,10,'dk')+
+  R(20,116,40,60,'st')+R(210,116,40,60,'st')+R(20,176,230,16,'dk')+R(113,62,4,64,'dk')+R(153,62,4,64,'dk')+R(32,52,10,56,'dk')+
+  C(60,44,5,'sky')+C(210,44,5,'sky')+C(60,96,5,'sky')+C(210,96,5,'sky')+
+  L(132,20,268,16,'Sprue (plastic enters)')+L(240,40,268,38,'Cavity plate (fixed half)')+L(178,60,268,62,'Plastic part')+L(250,76,268,86,'Parting line')+
+  L(240,102,268,108,'Core plate (moving half)')+L(210,96,268,130,'Cooling channel')+L(153,120,268,152,'Ejector pins')+L(200,131,268,174,'Ejector plate')+L(240,184,268,208,'Moving clamp plate')),
+acad:()=>{const pn=(x,n,s)=>R(x,8,260,194,'air')+T2(x+130,30,n,'middle',15,600)+T2(x+130,48,s,'middle',11,400);
+  return svgW('Three stages of a 2D AutoCAD drawing: draw, modify, annotate',
+  pn(10,'1. Draw','LINE, RECTANGLE, CIRCLE')+R(50,66,180,92,'bx')+C(140,112,26,'bx')+Ln(140,80,140,144,'dash')+Ln(108,112,172,112,'dash')+T2(140,184,'Outline at full size (1:1)')+
+  pn(290,'2. Modify','OFFSET, FILLET')+'<rect x="330" y="66" width="180" height="92" rx="14" class="o bx"/><rect x="345" y="81" width="150" height="62" rx="6" class="o dash"/>'+T2(420,184,'Offset 15 mm, then round the corners')+
+  pn(570,'3. Annotate','DIMLINEAR, DIMDIAMETER')+R(610,66,160,92,'bx')+C(690,112,26,'bx')+'<path d="M610 176H770M610 170V182M770 170V182M788 66V158M782 66H794M782 158H794" class="axis"/>'+T2(690,192,'160')+T2(800,116,'92','start')+L(708,126,722,146,'Dia 52'),840,210)},
+cadpath:()=>Flow('Learning path for CAD',['Sketch|and dimension','3D parts|and features','Assembly|and mates','Drawing|views and GD&amp;T','Simulation|stress checks','CAM|toolpaths'],{num:true}),
+flowmould:()=>Flow('Order of work for an injection mould',['Check the|part','Draft and|wall thickness','Parting|line','Core and|cavity','Runner|and gate','Cooling and|ejection'],{num:true})
+});
+
 /* ================= Page builders ================= */
 const cards=a=>`<div class="grid">${a.map(([h,p])=>`<div class="tool"><h4>${h}</h4><p>${p}</p></div>`).join('')}</div>`;
 const page=(t,l,b)=>`<div class="wrap"><h2>${t}</h2><p class="lead">${l}</p>${b}</div>`;
@@ -800,12 +830,37 @@ const SLIDES=[
  `<table class="mat"><thead><tr><th>Material</th><th>E (GPa)</th><th>Yield (MPa)</th><th>Density (kg/m³)</th></tr></thead><tbody><tr><td>Mild steel</td><td>200</td><td>about 250</td><td>7850</td></tr><tr><td>Medium-carbon steel (EN8)</td><td>200</td><td>about 300 to 450</td><td>7850</td></tr><tr><td>Aluminium 6061-T6</td><td>69</td><td>about 275</td><td>2700</td></tr><tr><td>Stainless steel 304</td><td>193</td><td>about 215</td><td>8000</td></tr><tr><td>Grey cast iron</td><td>100 to 120</td><td>brittle (tensile 150 to 300)</td><td>7200</td></tr><tr><td>Brass</td><td>100</td><td>about 100 to 400</td><td>8500</td></tr></tbody></table><p class="note">Typical values. Check the supplier datasheet before designing.</p>`+
  art('n-rough',FIG.rough(),'Surface profile and the Ra symbol.','Surface','Surface roughness','Ra is the average distance of the surface profile from its mean line, in micrometres.',[['Typical Ra','ul',['Sand casting: 12.5 to 25 µm.','Turning and milling: 0.8 to 6.3 µm.','Grinding: 0.1 to 1.6 µm.']],['Key points','ul',['A lower Ra costs more.','Specify it only where function needs it, such as seals, bearings and sliding fits.']]])+
  art('n-ortho',FIG.ortho(),'The same part drawn in first-angle and third-angle projection.','Drawings','Drawing views','A drawing shows the part in views, each looking straight at one face. Two layouts are in use.',[['Layouts','ul',['Third angle: the top view sits above the front view. Used in the USA and Canada.','First angle: the top view sits below the front view. Used in India and Europe.','Always check the projection symbol in the title block.']],['Key points','ul',['Visible edges are solid lines and hidden edges are dashed.','Add a section view for internal features.']]])+
- '<h3>More references</h3>'+[['Hardness scales',['HRC for hardened steel.','HRB for softer metals.','HB (Brinell) for castings and forgings.','HV (Vickers) for thin sections and coatings.']],['Unit conversions',['1 in = 25.4 mm.','1 MPa = 1 N/mm².','1 kgf = 9.81 N.','1 hp = 0.746 kW.']],['Workshop safety',['Wear eye protection; tie back hair and remove loose clothing.','No gloves near rotating tools.','Keep guards in place and clamp the work securely.','Never leave the chuck key in the chuck.']]].map(([h,a])=>`<details><summary>${h}</summary><ul>${li(a)}</ul></details>`).join(''))}
+ '<h3>More references</h3>'+[['Hardness scales',['HRC for hardened steel.','HRB for softer metals.','HB (Brinell) for castings and forgings.','HV (Vickers) for thin sections and coatings.']],['Unit conversions',['1 in = 25.4 mm.','1 MPa = 1 N/mm².','1 kgf = 9.81 N.','1 hp = 0.746 kW.']],['Workshop safety',['Wear eye protection; tie back hair and remove loose clothing.','No gloves near rotating tools.','Keep guards in place and clamp the work securely.','Never leave the chuck key in the chuck.']]].map(([h,a])=>`<details><summary>${h}</summary><ul>${li(a)}</ul></details>`).join(''))},
+{name:'CAD Tutorials',desc:'SolidWorks, AutoCAD and injection mould design, with labelled diagrams.',html:()=>page('CAD Tutorials','The three skills behind the channel: SolidWorks modelling, AutoCAD drafting and injection mould design. Full slide decks are on the Downloads slide.',
+ '<h3>Learning path</h3>'+wide(FIG.cadpath(),'A sensible order for learning CAD, from the first sketch to toolpaths.')+
+ jump([['c-sw','SolidWorks sketching'],['c-feat','Features'],['c-acad','AutoCAD'],['c-mould','Mould design']])+
+ '<h3>SolidWorks</h3>'+
+ art('c-sw',FIG.skcon(),'A sketch with relations and dimensions. Black lines are fully defined.','SolidWorks','Sketching in SolidWorks','Every part starts as a 2D sketch on a plane. A well-defined sketch rebuilds correctly when you change a dimension.',[['Steps','ol',['Start a new part and pick a plane: Front, Top or Right.','Open the Sketch tab and choose Line, Rectangle or Circle.','Draw the shape roughly, then add relations: horizontal, vertical, equal, concentric or midpoint.','Use Smart Dimension to give each size a value.','Check that the sketch is fully defined, then exit the sketch.']],['Useful tools','ul',['Trim Entities and Offset Entities clean up and copy outlines.','Mirror Entities makes symmetric shapes.','A centreline is needed for revolve profiles and mirroring.','Sketch Fillet rounds corners inside the sketch.']],['Key points','ul',['Add relations first and dimensions second.','Start the sketch at the origin so the part is easy to place later.','A fully defined sketch turns black. Blue lines can still move.']]])+
+ art('c-feat',FIG.ftree(),'A feature tree. Each feature builds on the one above it.','SolidWorks','Features and the feature tree','Features are the building steps of a 3D model. The feature tree lists them in order, and the order matters.',[['Common features','ul',['Extruded Boss/Base adds material by pushing a sketch along a direction.','Extruded Cut removes material.','Revolved Boss/Base spins a profile about an axis, for shafts and pulleys.','Fillet and Chamfer finish the edges.','Shell hollows a part to a wall thickness.','Linear and Circular Pattern repeat a feature.']],['Key points','ul',['Rename important features so the tree can be read.','Add fillets last. Early fillets often fail when a sketch is edited.','Use patterns instead of copying features by hand.','Roll the tree back to edit an early feature, then roll forward.']]])+
+ '<h3 id="c-acad" style="scroll-margin-top:4.5rem">AutoCAD</h3><p class="sub">2D drafting works in three stages. Draw the outline, modify it, then add dimensions.</p>'+wide(FIG.acad(),'The three stages of a 2D drawing in AutoCAD.')+
+ cards([['LINE (L)','Draws straight segments. Turn on Ortho (F8) to keep them horizontal or vertical.'],['CIRCLE (C)','Draws a circle from its centre and a radius or diameter.'],['OFFSET (O)','Copies a line or shape at a set distance. Fast for walls and slots.'],['TRIM (TR)','Cuts lines back to a cutting edge.'],['FILLET (F)','Rounds a corner with a set radius.'],['DIMLINEAR (DLI)','Adds a horizontal or vertical dimension.']])+
+ '<p class="sub" style="margin-top:1.2rem">A clean drawing workflow:</p>'+steps([['Set units and layers','Choose millimetres, then make layers for outline, centrelines, dimensions and text.'],['Draw at full size','Always draw 1:1. The scale is set when you plot.'],['Use object snaps','Turn on endpoint, midpoint, centre and intersection snaps (F3) to be exact.'],['Dimension and annotate','Add dimensions, tolerances and notes on their own layers.'],['Plot','Use a layout, set the scale on the viewport and plot to PDF.']])+
+ '<h3>Injection mould design</h3>'+
+ art('c-mould',FIG.mould(),'Cross-section of a two-plate injection mould.','Mould design','How an injection mould works','Molten plastic is injected into a closed steel mould and cools. The mould then opens and ejector pins push the part out.',[['The cycle','ol',['The mould closes and the clamp holds it shut.','Plastic is injected through the sprue, runner and gate into the cavity.','Pressure is held while the plastic shrinks, and cooling water takes the heat away.','The moving half opens along the parting line.','Ejector pins push the part off the core.']],['Main parts','ul',['Cavity and core form the outside and inside of the part.','The sprue bush and gate feed the plastic.','Cooling channels keep the mould at an even temperature.','Ejector pins and the ejector plate push the part out.','Guide pins keep the two halves in line.']],['Key points','ul',['Add 1 to 2 degrees of draft on walls so the part releases.','Keep wall thickness even to avoid sink marks and warping.','Put the gate where the part fills well and where its mark is acceptable.']]])+
+ wide(FIG.flowmould(),'A typical order of work when designing a mould.')+
+ '<h3>Common moulding defects</h3>'+cards([['Short shot','The cavity does not fill. Raise injection pressure or melt temperature, or enlarge the gate.'],['Flash','Thin extra plastic at the parting line. Check clamp force and how well the halves fit.'],['Sink marks','Dents over thick sections. Thin the section and hold the packing pressure longer.'],['Warpage','The part bends after ejection. Cool evenly and keep the walls uniform.'],['Weld lines','Lines where two flows meet. Raise the melt temperature or move the gate.'],['Burn marks','Dark spots from trapped air. Add vents.']])+
+ '<p class="note">The full troubleshooting deck is on the Downloads slide.</p>'+
+ '<h3>Practice projects</h3>'+cards([['1. L-bracket','Sketch, extrude, add two holes and a fillet. Then make the drawing.'],['2. Flange','Revolve a profile, cut a bolt-hole circle and add a pattern.'],['3. Shaft with keyway','Use a revolve, a keyway cut and a chamfer. Add a fit tolerance.'],['4. Simple vice','Model three parts, add mates and check the motion.'],['5. Moulded cap','Shell a cap, add draft and ribs, then split core and cavity.']]))},
+{name:'Downloads',desc:'Slide decks and PDFs from the channel. Free to download.',html:()=>page('Downloads','Slide decks and PDFs from the channel, grouped by topic. Tap Download to save a file.',DLHTML)},
+{name:'Connect',desc:'Instagram, Facebook, sharing and installing this site as an app.',html:()=>page('Connect','Follow the channel, ask for a topic, and keep this website on your phone or computer.',
+ '<h3>Follow</h3><div class="grid">'+
+ '<div class="tool dl"><span class="tag">Instagram</span><h4>@cad_with_manufacturing</h4><p>Short posts on GD&amp;T, CAD and manufacturing.</p><div><a class="get" href="https://www.instagram.com/cad_with_manufacturing/" target="_blank" rel="noopener">Open Instagram</a></div></div>'+
+ '<div class="tool dl"><span class="tag">Facebook</span><h4>CAD &amp; Manufacturing page</h4><p>The same lessons on Facebook, with the latest posts.</p><div><a class="get" href="https://www.facebook.com/share/1E3mvhk1dt/" target="_blank" rel="noopener">Open Facebook</a><a class="get alt" href="facebook-updates.html">Latest posts</a></div></div></div>'+
+ '<h3>Ask for a topic</h3><p class="lead" style="margin-bottom:.8rem">The quickest way to reach the channel is a direct message on Instagram or Facebook. Tell us which CAD, GD&amp;T or manufacturing topic you want next.</p>'+
+ '<button class="get" id="shareBtn" type="button">Share this website</button><span id="shareMsg" class="note"></span>'+
+ '<h3>Install as an app</h3>'+cards([['Android (Chrome)','Open the menu, then tap Install app or Add to Home screen.'],['iPhone (Safari)','Tap the Share button, then Add to Home Screen.'],['Windows or Mac (Chrome or Edge)','Click the install icon at the right end of the address bar.']])+
+ '<h3>About</h3><p class="note">Calculators and notes on this site are educational estimates. They are not certified design instructions. Check results against the standards and the drawing before making a part.</p>')}
 ];
+const DLHTML="<h3>CAD tutorials</h3><p class=\"sub\">Step-by-step decks from the first sketch to advanced work.</p><div class=\"grid\"><div class=\"tool dl\"><span class=\"tag\">PPTX 97 KB</span><h4>SOLIDWORKS Beginner to Advanced</h4><p>A full SolidWorks course in slides: sketching, features, assemblies and drawings.</p><div><a class=\"get\" href=\"SOLIDWORKS_Beginner_to_Advanced_Tutorial.pptx\" download>Download PPTX</a></div></div><div class=\"tool dl\"><span class=\"tag\">PPTX 87 KB</span><h4>AutoCAD Beginner to Advanced</h4><p>AutoCAD 2D drafting from the first line to finished drawings.</p><div><a class=\"get\" href=\"AutoCAD_Beginner_to_Advanced_Tutorial.pptx\" download>Download PPTX</a></div></div><div class=\"tool dl\"><span class=\"tag\">PPTX 72 KB</span><h4>CAD, Mould Design and Manufacturing</h4><p>How CAD, mould design and manufacturing connect.</p><div><a class=\"get\" href=\"CAD_Mould_Design_Manufacturing_Engineering_Presentation.pptx\" download>Download PPTX</a></div></div></div><h3>Injection mould design</h3><p class=\"sub\">Mould parts, calculations, defects and the full tool design.</p><div class=\"grid\"><div class=\"tool dl\"><span class=\"tag\">PPTX 85 KB</span><h4>Complete Mould Manufacturing Process</h4><p>The route from mould design to a finished tool, with illustrations.</p><div><a class=\"get\" href=\"Complete_Mould_Manufacturing_Process_Illustrated.pptx\" download>Download PPTX</a></div></div><div class=\"tool dl\"><span class=\"tag\">PPTX 78 KB</span><h4>Injection Mould Design Calculations, A to Z</h4><p>A toolkit of the calculations used in mould design.</p><div><a class=\"get\" href=\"Injection_Mould_Design_Calculations_A_to_Z_Toolkit.pptx\" download>Download PPTX</a></div></div><div class=\"tool dl\"><span class=\"tag\">PPTX 73 KB</span><h4>Injection Mould Parts, Illustrated</h4><p>Each part of an injection mould explained with pictures.</p><div><a class=\"get\" href=\"Injection_Mould_Parts_Illustrated_Explanation.pptx\" download>Download PPTX</a></div></div><div class=\"tool dl\"><span class=\"tag\">PPTX 75 KB</span><h4>Injection Moulding Defects, Troubleshooting Guide</h4><p>Common moulding defects, their causes and fixes.</p><div><a class=\"get\" href=\"Injection_Moulding_Defects_Troubleshooting_Guide.pptx\" download>Download PPTX</a></div></div><div class=\"tool dl\"><span class=\"tag\">PDF 1.4 MB</span><h4>Injection Moulding Tool Design and Manufacturing</h4><p>A reference book on injection moulding tool design and manufacture.</p><div><a class=\"get\" href=\"Injection%20Moulding%20Tool%20Design%20Manufacturing.pdf\" download>Download PDF</a><a class=\"get alt\" href=\"Injection%20Moulding%20Tool%20Design%20Manufacturing.pdf\" target=\"_blank\" rel=\"noopener\">Open PDF</a></div></div></div><h3>Mechanical engineering</h3><p class=\"sub\">Calculations, measuring instruments, GD&amp;T and interview preparation.</p><div class=\"grid\"><div class=\"tool dl\"><span class=\"tag\">PPTX 121 KB</span><h4>Mechanical Engineering Calculations</h4><p>The main mechanical engineering calculations in one deck.</p><div><a class=\"get\" href=\"Mechanical_Engineering_Calculations_Complete_PPT.pptx\" download>Download PPTX</a></div></div><div class=\"tool dl\"><span class=\"tag\">PPTX 96 KB</span><h4>Measuring Instruments, Illustrated</h4><p>Measuring instruments with illustrated explanations.</p><div><a class=\"get\" href=\"Mechanical_Engineering_Measuring_Instruments_Complete_Illustrated_PPT.pptx\" download>Download PPTX</a></div></div><div class=\"tool dl\"><span class=\"tag\">PPTX 121 KB \u00b7 PDF 788 KB</span><h4>GD&amp;T, Complete Details</h4><p>Geometric dimensioning and tolerancing in slides and as a PDF.</p><div><a class=\"get\" href=\"GD_T_Complete_Details_Mechanical_Engineering.pptx\" download>Download PPTX</a><a class=\"get\" href=\"GD_T_Complete_Details_Mechanical_Engineering.pdf\" download>Download PDF</a><a class=\"get alt\" href=\"GD_T_Complete_Details_Mechanical_Engineering.pdf\" target=\"_blank\" rel=\"noopener\">Open PDF</a></div></div><div class=\"tool dl\"><span class=\"tag\">PPTX 91 KB</span><h4>Diploma Mechanical Engineer Interview Preparation</h4><p>Interview questions and answers for diploma mechanical engineers.</p><div><a class=\"get\" href=\"Diploma_Mechanical_Engineer_Interview_Preparation_Complete.pptx\" download>Download PPTX</a></div></div></div><p class=\"note\" style=\"margin-top:1.4rem\">Files open in PowerPoint, Google Slides or LibreOffice. On a phone, PDFs open in the browser.</p>";
 
-/* ================= Hub (5 slides) ================= */
+/* ================= Hub (all slides) ================= */
 (function(){
-  const STEP=Math.PI*2/5,has3d=typeof THREE!=='undefined';
+  const N=SLIDES.length,STEP=Math.PI*2/N,has3d=typeof THREE!=='undefined';
   let inited=false,running=false,renderer,scene,camera,items=[],idx=0,tgt=0,cur=0,Rr=4.6,ray;
   const mk=(c,m=.5,r=.4)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
   const edge=(m,o=.35)=>{m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),new THREE.LineBasicMaterial({color:0x46d7ff,transparent:true,opacity:o})));return m};
@@ -832,12 +887,26 @@ const SLIDES=[
     const sc=box(1.2,.45,.05,0x7fe3d0,0,.68,.17);sc.material=new THREE.MeshStandardMaterial({color:0x7fe3d0,emissive:0x2a8f80,roughness:.4});g.add(sc);
     for(let r=0;r<4;r++)for(let c=0;c<3;c++)g.add(box(.3,.22,.08,c===2?0xffad5a:0xdde6ec,(c-1)*.4,.15-r*.3,.19));return g},
   /* Notes: book */
-  ()=>{const g=new THREE.Group();g.add(box(1.4,1.9,.4,0xf1ece0));g.add(box(1.6,2.1,.08,0x2a4a6b,0,0,-.24));g.add(box(1.6,2.1,.08,0x2a4a6b,0,0,.24));g.add(box(.1,2.1,.56,0x1f3a56,-.8,0,0));g.add(box(.06,.5,.02,0xc8501e,.3,-1.15,.2));return g}
+  ()=>{const g=new THREE.Group();g.add(box(1.4,1.9,.4,0xf1ece0));g.add(box(1.6,2.1,.08,0x2a4a6b,0,0,-.24));g.add(box(1.6,2.1,.08,0x2a4a6b,0,0,.24));g.add(box(.1,2.1,.56,0x1f3a56,-.8,0,0));g.add(box(.06,.5,.02,0xc8501e,.3,-1.15,.2));return g},
+  /* CAD Tutorials: sketch plane with an extruded boss and axes */
+  ()=>{const g=new THREE.Group(),pl=box(2.4,.06,2.4,0x1b8fb8,0,-.6,0);pl.material.transparent=true;pl.material.opacity=.55;g.add(pl);
+    const cy=edge(new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,1.3,36),mk(0xffad5a,.4,.4)),.35);cy.position.set(.1,.07,0);g.add(cy);
+    [[0xd33a3a,1,0,0],[0x3aa655,0,1,0],[0x4f86ff,0,0,1]].forEach(([c,x,y,z])=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,8),mk(c,.1,.5));a.position.set(-1.2+x*.5,-.6+y*.5,-1.2+z*.5);if(x)a.rotation.z=Math.PI/2;if(z)a.rotation.x=Math.PI/2;g.add(a)});return g},
+  /* Downloads: stack of files with a download arrow */
+  ()=>{const g=new THREE.Group();g.add(box(1.9,.28,1.4,0xdde6ec,0,-.95,0));g.add(box(1.9,.28,1.4,0x1b8fb8,0,-.62,0));g.add(box(1.9,.28,1.4,0xf1ece0,0,-.29,0));
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.9,20),mk(0xffad5a,.3,.4));sh.position.y=.95;g.add(sh);
+    const co=new THREE.Mesh(new THREE.ConeGeometry(.45,.6,24),mk(0xffad5a,.3,.4));co.rotation.x=Math.PI;co.position.y=.2;g.add(co);return g},
+  /* Connect: wire globe with an orbiting node */
+  ()=>{const g=new THREE.Group(),geo=new THREE.IcosahedronGeometry(1,2);g.add(new THREE.Mesh(geo,mk(0x1b8fb8,.3,.6)));
+    g.add(new THREE.LineSegments(new THREE.WireframeGeometry(geo),new THREE.LineBasicMaterial({color:0x46d7ff,transparent:true,opacity:.55})));
+    const orb=new THREE.Group();orb.rotation.x=1.15;const sp=new THREE.Group();orb.add(sp);
+    sp.add(new THREE.Mesh(new THREE.TorusGeometry(1.5,.03,8,64),mk(0xffad5a,.3,.4)));const nd=new THREE.Mesh(new THREE.SphereGeometry(.16,20,16),mk(0xffad5a,.3,.3));nd.position.set(1.5,0,0);sp.add(nd);
+    g.add(orb);g.userData.spin=sp;return g}
   ];
 
   function size(){
     const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-    const m=w<700;Rr=m?3.2:4.6;camera.position.set(0,.8,m?9.5:7);
+    const m=w<700;Rr=(m?3.2:4.6)*Math.max(1,N/5*.9);camera.position.set(0,.8,m?9.5:7);
   }
   function pick(e){
     const b=e.target.getBoundingClientRect();
@@ -846,10 +915,10 @@ const SLIDES=[
     let o=hits[0].object;while(o&&o.userData.idx===undefined)o=o.parent;return o?o.userData.idx:-1;
   }
   function ui(){
-    $('hTitle').textContent=SLIDES[idx].name;$('hDesc').textContent=SLIDES[idx].desc;$('hCount').textContent=(idx+1)+' of 5';
+    $('hTitle').textContent=SLIDES[idx].name;$('hDesc').textContent=SLIDES[idx].desc;$('hCount').textContent=(idx+1)+' of '+N;
     document.querySelectorAll('.tab').forEach((t,i)=>t.setAttribute('aria-pressed',i===idx));
   }
-  function go(i){i=(i+5)%5;let d=i-idx;if(d>2)d-=5;if(d<-2)d+=5;tgt+=d*STEP;idx=i;ui()}
+  function go(i){i=(i+N)%N;let d=i-idx;if(d>N/2)d-=N;if(d<-N/2)d+=N;tgt+=d*STEP;idx=i;ui()}
 
   function init(){
     $('tabs').innerHTML=SLIDES.map((s,i)=>`<button class="tab" data-i="${i}" aria-pressed="false">${s.name}</button>`).join('');
@@ -903,16 +972,17 @@ const SLIDES=[
     $('dBody').innerHTML=SLIDES[i].html();
     $('detail').classList.add('on');$('detail').scrollTop=0;
     document.querySelectorAll('#dNav button').forEach((b,j)=>b.setAttribute('aria-current',j===i));
-    if(i===3)wireCalc();
+    if(i===3)wireCalc();if(i===7)wireShare();
     idx=i;ui();
   }
   function openSlide(i){running=false;$('hub').classList.remove('on');showDetail(i)}
   function back(){
     $('detail').classList.remove('on');$('hub').classList.add('on');
-    const base=Math.round(tgt/STEP);let d=idx-(((base%5)+5)%5);if(d>2)d-=5;if(d<-2)d+=5;
+    const base=Math.round(tgt/STEP);let d=idx-(((base%N)+N)%N);if(d>N/2)d-=N;if(d<-N/2)d+=N;
     tgt=(base+d)*STEP;start();
   }
 
+  function wireShare(){const b=$('shareBtn');if(!b)return;b.onclick=async()=>{const m=$('shareMsg'),u=location.href.split('#')[0];try{if(navigator.share){await navigator.share({title:'CAD & Manufacturing',url:u})}else{await navigator.clipboard.writeText(u);m.textContent=' Link copied.'}}catch(e){if(!e||e.name!=='AbortError')m.textContent=' Could not share. Copy the address from the browser.'}}}
   function wireCalc(){
     CALCS.forEach(c=>{
       const upd=()=>{const v={};c.f.forEach(([id])=>{v[id]=parseFloat($(c.id+'_'+id).value)});const rows=c.o(v);$(c.id+'_out').innerHTML=rows?rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join(''):'<dt>Check the inputs</dt><dd>–</dd>'};
