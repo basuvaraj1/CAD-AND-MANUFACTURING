@@ -527,6 +527,254 @@ ortho:()=>svg('First-angle and third-angle projection',(()=>{
    T2(210,222,'Both show the same part. Check the projection symbol in the title block.','middle',10)})())
 });
 
+/* ================= GD&T symbol notes ================= */
+const GS={
+ straight:x=>Ln(x-14,0,x+14,0),
+ flat:x=>Pa(`M${x-14} 8L${x-8} -8H${x+14}L${x+8} 8Z`),
+ circ:x=>C(x,0,12,''),
+ cyl:x=>C(x,0,9,'')+Ln(x-19,11,x-9,-11)+Ln(x+9,11,x+19,-11),
+ pline:x=>Pa(`M${x-14} 8A14 14 0 0 1 ${x+14} 8`),
+ psurf:x=>Pa(`M${x-14} 8A14 14 0 0 1 ${x+14} 8Z`),
+ perp:x=>Ln(x-14,10,x+14,10)+Ln(x,10,x,-12),
+ ang:x=>Ln(x-14,10,x+14,10)+Ln(x-14,10,x+8,-12),
+ par:x=>Ln(x-8,10,x+2,-10)+Ln(x+4,10,x+14,-10),
+ pos:x=>C(x,0,11,'')+Ln(x-16,0,x+16,0)+Ln(x,-16,x,16),
+ conc:x=>C(x,0,12,'')+C(x,0,6,''),
+ sym:x=>Ln(x-14,-8,x+14,-8)+Ln(x-14,8,x+14,8)+Ln(x-20,0,x+20,0),
+ crun:x=>Ln(x-10,10,x+12,-12)+Pa(`M${x+12} -12l-9 1l7 7Z`,'dk'),
+ trun:x=>Ln(x-14,10,x+8,-12)+Pa(`M${x+8} -12l-9 1l7 7Z`,'dk')+Ln(x-4,10,x+18,-12)+Pa(`M${x+18} -12l-9 1l7 7Z`,'dk')
+};
+/* Feature control frame: symbol, tolerance, optional datums and circled M */
+const FCF=(x,y,k,tol,d=[],m=false)=>{const h=24,tw=tol.length*7+14+(m?18:0);
+ let s=R(x,y,30,h,'wh')+`<g transform="translate(${x+15} ${y+h/2}) scale(.6)">${GS[k](0)}</g>`+R(x+30,y,tw,h,'wh')+T2(x+30+(tw-(m?18:0))/2,y+16,tol,'middle',11,600);
+ if(m)s+=`<circle cx="${x+30+tw-14}" cy="${y+h/2}" r="7" class="o"/>`+T2(x+30+tw-14,y+h/2+3.5,'M','middle',9,600);
+ let cx=x+30+tw;d.forEach(l=>{s+=R(cx,y,22,h,'wh')+T2(cx+11,y+16,l,'middle',11,600);cx+=22});return s};
+/* Datum feature symbols: on a horizontal edge (box below or above) and on a vertical edge (box left or right) */
+const DFv=(x,y,l,up=false)=>{const s=up?-1:1,by=up?y-38:y+18;return P(`${x-7},${y} ${x+7},${y} ${x},${y+10*s}`,'dk')+Ln(x,y+10*s,x,y+18*s)+R(x-10,by,20,20,'wh')+T2(x,by+15,l,'middle',12,600)};
+const DFh=(x,y,l,right=false)=>{const s=right?1:-1,bx=right?x+18:x-38;return P(`${x},${y-7} ${x},${y+7} ${x+10*s},${y}`,'dk')+Ln(x+10*s,y,x+18*s,y)+R(bx,y-10,20,20,'wh')+T2(bx+10,y+5,l,'middle',12,600)};
+const Wv=(x1,x2,y,a=3,n=10)=>{const w=(x2-x1)/n;let d=`M${x1} ${y}`;for(let i=0;i<n;i++)d+=`Q${(x1+w*i+w/2).toFixed(1)} ${y+(i%2?a:-a)*2} ${(x1+w*(i+1)).toFixed(1)} ${y}`;return `<path d="${d}" class="curve" style="stroke-width:2"/>`};
+const Zn=d=>`<path d="${d}" class="gas"/>`;
+const Zd=(x,y1,y2,t)=>`<path d="M${x-14} ${y1}H${x+4}M${x-14} ${y2}H${x+4}" class="ld"/>`+T2(x+8,(y1+y2)/2+4,t,'start',11,600);
+const Bx=(x,y,t)=>{const w=t.length*7+10;return `<rect x="${x-w/2}" y="${y-13}" width="${w}" height="18" class="o wh"/>`+T2(x,y,t,'middle',11,600)};
+const Nt=(a,b)=>T2(210,b?204:214,a,'middle',10.5)+(b?T2(210,219,b,'middle',10.5):'');
+const Dial=(x,y,ghost)=>`<g${ghost?' style="opacity:.35"':''}>`+R(x-7,y-48,14,10,'dk')+C(x,y-58,13,'wh')+Ln(x,y-58,x+6,y-65)+Ln(x,y-38,x,y-4)+C(x,y-2,2.5,'dk')+'</g>';
+
+Object.assign(FIG,{
+g_straight:()=>svg('Straightness tolerance zone',
+  FCF(20,14,'straight','0.05')+A(60,38,110,102)+
+  Zn('M50 104H350V120H50Z')+'<path d="M50 104H350M50 120H350" class="dash"/>'+R(60,112,280,50,'st')+Wv(60,340,112,2.2,12)+
+  Zd(372,104,120,'0.05')+L(250,140,300,176,'Pin')+L(200,112,230,72,'Line on the surface')+
+  Nt('Every line along the surface must lie between two parallel lines 0.05 apart.','No datum is needed.')),
+g_flat:()=>svg('Flatness tolerance zone',
+  FCF(20,14,'flat','0.05')+A(60,38,168,114)+
+  P('90,150 140,122.5 360,122.5 310,150','sky')+P('310,150 360,122.5 360,162.5 310,190','dk')+R(90,150,220,40,'st')+
+  Zn('M90 138L140 110.5H360L310 138Z')+'<path d="M90 138L140 110.5H360L310 138Z" class="dash"/>'+'<path d="M90 150L140 122.5H360L310 150Z" class="dash"/>'+
+  Wv(90,310,144,1.6,10)+Zd(374,138,150,'0.05')+'<path d="M312 138H360M312 150H360" class="ld thin"/>'+
+  L(200,144,230,76,'Top face')+
+  Nt('All points of the face must lie between two parallel planes 0.05 apart.','No datum is needed.')),
+g_circ:()=>svg('Circularity tolerance zone',(()=>{
+  let d='';for(let i=0;i<=72;i++){const a=i*5*Math.PI/180,r=50+3.5*Math.cos(3*a);d+=(i?'L':'M')+(130+r*Math.cos(a)).toFixed(1)+' '+(125+r*Math.sin(a)).toFixed(1)}
+  return FCF(20,14,'circ','0.02')+A(80,38,104,82)+
+   `<path d="M130 70a55 55 0 1 0 .1 0ZM130 80a45 45 0 1 0 .1 0Z" class="gas" fill-rule="evenodd"/>`+C(130,125,55,'dash')+C(130,125,45,'dash')+
+   `<path d="${d}Z" class="o st"/>`+`<path d="${d}Z" class="curve" style="stroke-width:2;fill:none"/>`+
+   `<path d="M65 125H195M130 60V190" class="dash thin"/>`+
+   T2(220,96,'One cross-section of a shaft','start',11,600)+T2(220,114,'Zone: two concentric circles,','start',11)+T2(220,130,'0.02 apart in radius','start',11)+T2(220,152,'Each section is checked on','start',11)+T2(220,168,'its own. No datum.','start',11)+
+   Nt('The outline of every cross-section must fit between the two circles.')})()),
+g_cyl:()=>svg('Cylindricity tolerance zone',
+  FCF(20,14,'cyl','0.01')+A(60,38,110,82)+
+  Zn('M60 84H290V96H60Z')+Zn('M60 154H290V166H60Z')+'<path d="M60 84H290M60 96H290M60 154H290M60 166H290" class="dash"/>'+
+  R(60,90,230,70,'st')+Wv(60,290,90,1.5,9)+Wv(60,290,160,1.5,9)+'<path d="M45 125H305" class="dash thin"/>'+
+  `<path d="M350 85a40 40 0 1 0 .1 0ZM350 95a30 30 0 1 0 .1 0Z" class="gas" fill-rule="evenodd"/>`+C(350,125,35,'st')+C(350,125,40,'dash')+C(350,125,30,'dash')+
+  T2(175,184,'Side view','middle',10)+T2(350,184,'End view','middle',10)+
+  Nt('The whole surface must lie between two coaxial cylinders 0.01 apart.','Roundness, straightness and taper are all controlled.')),
+g_pline:()=>svg('Profile of a line tolerance zone',
+  FCF(20,14,'pline','0.1')+A(60,38,112,96)+
+  Pa('M60 165C120 70 260 70 330 165V180H60Z','st')+
+  Zn('M60 157C120 62 260 62 330 157L330 173C260 78 120 78 60 173Z')+'<path d="M60 157C120 62 260 62 330 157M60 173C120 78 260 78 330 173" class="dash"/>'+
+  '<path d="M60 165C120 70 260 70 330 165" class="curve" style="stroke-width:2"/>'+
+  L(255,92,285,52,'True profile')+L(318,152,345,124,'Zone 0.1')+
+  Nt('Each cross-section must stay within 0.05 either side of the','true curve, which is set by basic dimensions.')),
+g_psurf:()=>svg('Profile of a surface tolerance zone',
+  FCF(20,14,'psurf','0.2',['A'])+A(60,38,104,96)+
+  Pa('M60 150C110 75 230 75 280 150L320 128C270 53 150 53 100 128Z','sky')+Pa('M60 150C110 75 230 75 280 150V158H60Z','st')+Pa('M280 150L320 128V136L280 158Z','dk')+
+  Zn('M60 142C110 67 230 67 280 142L280 158C230 83 110 83 60 158Z')+'<path d="M60 142C110 67 230 67 280 142M60 158C110 83 230 83 280 158" class="dash"/>'+
+  DFv(170,158,'A')+L(210,70,240,42,'Whole curved surface')+L(272,145,300,180,'Zone 0.2 wide')+
+  Nt('Every point of the surface must lie within 0.1 either side','of the true surface, located from datum A.')),
+g_perp:()=>svg('Perpendicularity tolerance zone',
+  FCF(20,14,'perp','0.05',['A'])+A(150,38,231,74)+
+  R(70,120,250,30,'st')+R(240,56,60,64,'st')+
+  Zn('M233 48H247V120H233Z')+'<path d="M233 48V120M247 48V120" class="dash"/>'+
+  '<path d="M240 58Q237 72 241 86T239 118" class="curve" style="stroke-width:2;fill:none"/>'+
+  '<path d="M233 44V36M247 44V36" class="ld"/>'+T2(252,42,'0.05','start',11,600)+
+  '<path d="M240 110H252V120" class="ld"/>'+T2(258,112,'90°','start',10,600)+
+  DFv(130,150,'A')+L(300,90,335,74,'Side face')+
+  Nt('The face must lie between two planes 0.05 apart, at exactly','90° to datum A.')),
+g_ang:()=>svg('Angularity tolerance zone',(()=>{
+  const ux=130/150.08,uy=75/150.08,nx=-uy*7,ny=ux*7,p=(t,s)=>`${(200+ux*t+nx*s).toFixed(1)} ${(55+uy*t+ny*s).toFixed(1)}`;
+  return FCF(20,14,'ang','0.1',['A'])+A(150,38,244,72)+
+   P('70,150 330,150 330,130 200,55 70,55','st')+
+   Zn(`M${p(-10,-1)}L${p(160,-1)}L${p(160,1)}L${p(-10,1)}Z`)+`<path d="M${p(-10,-1)}L${p(160,-1)}M${p(-10,1)}L${p(160,1)}" class="dash"/>`+
+   '<path d="M200 55Q236 72 266 94T330 130" class="curve" style="stroke-width:2;fill:none"/>'+
+   '<path d="M330 130H376" class="dash thin"/>'+'<path d="M362 130A32 32 0 0 1 357.7 146" class="ld"/>'+Bx(388,150,'30°')+
+   DFv(130,150,'A')+L(270,95,300,70,'Sloped face')+
+   Nt('The face must lie between two planes 0.1 apart, tilted at','exactly 30° to datum A. The 30° is a basic (boxed) angle.')})()),
+g_par:()=>svg('Parallelism tolerance zone',
+  FCF(20,14,'par','0.05',['A'])+A(150,38,200,80)+
+  Zn('M60 82H340V98H60Z')+'<path d="M60 82H340M60 98H340" class="dash"/>'+R(70,90,260,50,'st')+Wv(70,330,90,2,12)+
+  Zd(372,82,98,'0.05')+DFv(130,140,'A')+L(280,90,300,58,'Top face')+
+  Nt('The top face must lie between two planes 0.05 apart,','parallel to datum A.')),
+g_pos:()=>svg('Position tolerance zone',
+  FCF(20,14,'pos','Ø0.1',['A','B','C'])+
+  R(60,66,240,90,'st')+C(200,108,22,'air')+'<path d="M170 108H230M200 78V138" class="dash thin"/>'+
+  Zn('M200 99a9 9 0 1 0 .1 0Z')+C(200,108,9,'')+C(204,105,2.6,'red')+
+  '<path d="M60 62V46M200 84V46M60 52H200" class="ld"/>'+Bx(130,57,'70')+
+  '<path d="M304 156H384M226 108H384M376 156V108" class="ld"/>'+Bx(392,136,'38')+
+  DFv(120,156,'B')+DFh(60,130,'C')+L(209,101,250,40,'Zone Ø0.1')+L(204,105,250,128,'Actual hole centre')+
+  Nt('Boxed sizes locate the true position from datums B and C.','The hole axis must stay inside a Ø0.1 cylinder there.')),
+g_conc:()=>svg('Concentricity tolerance zone',
+  FCF(20,14,'conc','Ø0.05',['A'])+A(150,38,250,84)+
+  R(60,70,120,80,'st')+R(180,86,150,48,'st')+'<path d="M40 110H350" class="dash thin"/>'+
+  Zn('M180 105H330V115H180Z')+'<path d="M180 105H330M180 115H330" class="dash"/>'+
+  [190,205,220,235,250,265,280,295,310,322].map((x,i)=>C(x,110+[2,-3,1,-2,3,-1,2,-3,0,2][i],2.2,'red')).join('')+
+  DFv(120,150,'A')+L(265,109,300,162,'Median points')+
+  Nt('Median points of the small diameter must lie inside a Ø0.05 cylinder','on datum axis A. Removed from ASME Y14.5-2018.')),
+g_sym:()=>svg('Symmetry tolerance zone',
+  FCF(20,14,'sym','0.1',['A'])+A(150,38,194,50)+
+  Pa('M80 60H170V120H230V60H320V155H80Z','st')+'<path d="M200 44V170" class="dash thin"/>'+
+  Zn('M195 60H205V120H195Z')+'<path d="M195 52V126M205 52V126" class="dash"/>'+
+  [66,76,86,96,106,116].map((y,i)=>C(200+[2,-2,1,-3,2,-1][i],y,2.2,'red')).join('')+
+  DFv(140,155,'A')+L(202,86,250,84,'Median points')+
+  Nt('Slot median points must lie between two planes 0.1 apart,','centred on datum plane A. Removed from ASME Y14.5-2018.')),
+g_crun:()=>svg('Circular runout check',
+  FCF(20,14,'crun','0.05',['A'])+
+  R(80,105,240,50,'st')+R(60,115,20,30,'dk')+'<path d="M40 130H360" class="dash thin"/>'+P('40,130 54,121 54,139','dk')+P('360,130 346,121 346,139','dk')+
+  Dial(230,105)+'<path d="M332 100Q350 112 334 128" class="ar"/>'+T2(342,96,'Turn once','start',10,600)+
+  DFv(120,155,'A')+L(230,58,268,42,'Dial indicator')+
+  Nt('At each section the dial may move at most 0.05 in one turn','about datum axis A. Repeat at several sections.')),
+g_trun:()=>svg('Total runout check',
+  FCF(20,14,'trun','0.03',['A'])+
+  R(80,105,240,50,'st')+R(60,115,20,30,'dk')+'<path d="M40 130H360" class="dash thin"/>'+P('40,130 54,121 54,139','dk')+P('360,130 346,121 346,139','dk')+
+  Dial(130,105)+Dial(290,105,true)+A(150,40,270,40)+T2(210,32,'Move along the whole surface','middle',10,600)+
+  '<path d="M332 100Q350 112 334 128" class="ar"/>'+T2(342,96,'Turn','start',10,600)+
+  DFv(220,155,'A')+
+  Nt('Turn the part on axis A while the dial travels the full length.','The total reading may move at most 0.03.')),
+g_datum:()=>svg('Datum reference frame',
+  FCF(250,14,'pos','Ø0.1',['A','B','C'])+T2(320,52,'Datums in order of priority','middle',10)+
+  P('120,120 180,87 330,87 270,120','sky')+P('270,120 330,87 330,123 270,156','dk')+R(120,120,150,36,'st')+
+  [[145,156],[245,156],[120,130],[120,146],[315,110]].map(([x,y])=>C(x,y,3,'red')).join('')+
+  DFv(195,156,'A')+DFh(120,138,'B')+DFh(330,100,'C',true)+
+  T2(20,70,'A: rests on 3 points','start',11,600)+T2(20,86,'B: touches 2 points','start',11,600)+T2(20,102,'C: touches 1 point','start',11,600)+
+  Nt('Three datums lock all six ways the part can move (3-2-1 rule).')),
+g_mmc:()=>svg('Maximum material condition and bonus tolerance',
+  FCF(20,14,'pos','Ø0.1',['A','B','C'],true)+
+  R(30,70,170,110,'st')+C(115,125,30,'air')+'<path d="M75 125H155M115 85V165" class="dash thin"/>'+L(136,104,160,60,'Ø10.0 to 10.2')+
+  '<path d="M240 190H400M240 190V70" class="axis"/>'+
+  [[265,'Ø10.0',30,'0.1'],[315,'Ø10.1',60,'0.2'],[365,'Ø10.2',90,'0.3']].map(([x,l,h,v])=>R(x-14,190-h,28,h,'br')+T2(x,184-h,v,'middle',11,600)+T2(x,204,l,'middle',10)).join('')+
+  T2(320,66,'Allowed position tolerance','middle',10,600)+T2(320,218,'Actual hole size','middle',10)+
+  T2(115,200,'MMC = smallest hole, Ø10.0','middle',10,600)+T2(115,216,'Bonus = actual size − 10.0','middle',10))
+});
+
+const GDT=[
+{id:'straight',tag:'Form',t:'Straightness',cap:'Straightness of a line on a pin.',
+ sum:'Straightness controls how straight a line on a surface, or the axis of a pin, must be. It is a form control, so it needs no datum.',
+ secs:[['Tolerance zone','p','For a line on a surface: two parallel lines, the tolerance apart, in each section along the feature. For an axis: a cylinder of the tolerance diameter, written with Ø.'],
+  ['Example','p','Straightness 0.05 on the side of a Ø20 pin means each line along the pin must sit between two lines 0.05 mm apart.'],
+  ['How to check','ul',['Line elements: run a dial indicator along the surface on a surface plate, or use a CMM.','Axis straightness: a CMM, or a functional gauge when the frame uses MMC.']],
+  ['Key points','ul',['Straightness of a surface must be smaller than the size tolerance.','Placed under the size dimension (with Ø), it controls the axis instead, and may then be larger than the size tolerance.','Used on shafts, pins, guide rails and long thin parts.']]]},
+{id:'flat',tag:'Form',t:'Flatness',cap:'Flatness of the top face of a plate.',
+ sum:'Flatness controls how flat a surface must be. All points of the surface must lie between two parallel planes. No datum is used.',
+ secs:[['Tolerance zone','p','Two parallel planes, the tolerance apart. The planes can sit at any angle, because only the shape of the surface counts.'],
+  ['Example','p','Flatness 0.05 on the top face of a plate: once the face is levelled, its highest and lowest points may be at most 0.05 mm apart.'],
+  ['How to check','ul',['Set the part on three adjustable supports on a surface plate, level the face, then sweep it with a dial indicator.','A CMM can probe a grid of points and fit the two planes.','Small lapped faces can be checked with an optical flat.']],
+  ['Key points','ul',['Flatness must be smaller than the thickness tolerance.','It does not control the angle of the face. Use parallelism or perpendicularity for that.','Common on mating faces, sealing faces, base plates and mould parting surfaces.']]]},
+{id:'circ',tag:'Form',t:'Circularity (roundness)',cap:'One cross-section of a shaft between two concentric circles.',
+ sum:'Circularity controls how round each cross-section of a cylinder, cone or sphere must be. Each section is checked on its own, without a datum.',
+ secs:[['Tolerance zone','p','Two concentric circles in each cross-section, the tolerance apart in radius.'],
+  ['Example','p','Circularity 0.02 on a Ø30 shaft: in every section, the outline must fit between two circles whose radii differ by 0.02 mm.'],
+  ['How to check','ul',['A roundness tester turns the part on a precise spindle and plots the outline.','A micrometer can miss three-sided (lobed) shapes. A V-block helps but is not exact.']],
+  ['Key points','ul',['It does not control taper or bending along the length. Cylindricity does.','Must be smaller than the size tolerance.','Used on bearing seats, pistons, seals and O-ring grooves.']]]},
+{id:'cyl',tag:'Form',t:'Cylindricity',cap:'The whole surface of a cylinder between two coaxial cylinders.',
+ sum:'Cylindricity controls the whole surface of a cylinder at once: roundness, straightness and taper together. It needs no datum.',
+ secs:[['Tolerance zone','p','Two coaxial cylinders, the tolerance apart in radius. The whole surface must lie between them.'],
+  ['Example','p','Cylindricity 0.01 on a Ø25 bearing journal: every point of the journal must sit between two cylinders whose radii differ by 0.01 mm.'],
+  ['How to check','ul',['A roundness tester checks several sections and combines them.','A CMM can scan the surface and fit the two cylinders.']],
+  ['Key points','ul',['It is the strictest form control for a round feature, and the most costly to check.','Use it only where the whole surface matters, such as bearing fits and hydraulic bores.','Must be smaller than the size tolerance.']]]},
+{id:'pline',tag:'Profile',t:'Profile of a line',cap:'A curved outline with its zone, checked section by section.',
+ sum:'Profile of a line controls the shape of a curved outline, one cross-section at a time. The true shape is set with basic dimensions.',
+ secs:[['Tolerance zone','p','Two lines, the tolerance apart, one each side of the true profile in each cross-section. By default the zone is split equally.'],
+  ['Example','p','Profile of a line 0.1 on a cam outline: each section of the cam must stay within 0.05 mm either side of the true curve.'],
+  ['How to check','ul',['Compare sections on a profile projector with an overlay chart.','A CMM or a contour tracer can scan each section.']],
+  ['Key points','ul',['Without datums it controls form only. With datums it also controls orientation and location.','Good for extrusions, cams and blade sections, where each section matters.','The true profile must be defined with basic (boxed) dimensions.']]]},
+{id:'psurf',tag:'Profile',t:'Profile of a surface',cap:'A curved surface with a 3D zone, located from datum A.',
+ sum:'Profile of a surface controls a whole surface in 3D. With datums, one frame can control its form, orientation, location and size together.',
+ secs:[['Tolerance zone','p','A band, the tolerance wide, around the true surface. By default it is split equally each side. An unequal split is shown with the U modifier.'],
+  ['Example','p','Profile of a surface 0.2 to A on a curved cover: every point must lie within 0.1 mm either side of the CAD surface, located from datum A.'],
+  ['How to check','ul',['A CMM compares measured points with the CAD model.','A 3D scan gives a colour map of the error.','Simple shapes can use a checking fixture and feeler gauges.']],
+  ['Key points','ul',['It is the most versatile GD&amp;T control, widely used on castings, mouldings and sheet metal.','The true surface is defined by basic dimensions or the CAD model.','It can replace many plus-and-minus dimensions on complex shapes.']]]},
+{id:'perp',tag:'Orientation',t:'Perpendicularity',cap:'A side face held square to the base, datum A.',
+ sum:'Perpendicularity controls how close a surface or an axis is to exactly 90° from a datum.',
+ secs:[['Tolerance zone','p','For a surface: two parallel planes, the tolerance apart, at exactly 90° to the datum. For an axis: a cylinder of the tolerance diameter at 90° to the datum.'],
+  ['Example','p','Perpendicularity 0.05 to A on the side face of a bracket: the face must lie between two planes 0.05 mm apart that stand square to the base A.'],
+  ['How to check','ul',['Stand datum A on a surface plate and run a dial indicator up the face against a precision square.','A CMM measures the face and the datum and reports the result.']],
+  ['Key points','ul',['It also controls the flatness of the face, because the face must fit inside the zone.','It must be smaller than any location tolerance on the same face.','Used on bores for shafts, mounting faces and welded frames.']]]},
+{id:'ang',tag:'Orientation',t:'Angularity',cap:'A sloped face held at a basic angle of 30° to datum A.',
+ sum:'Angularity controls a surface or axis set at a basic angle to a datum, usually an angle other than 0° or 90°.',
+ secs:[['Tolerance zone','p','Two parallel planes, the tolerance apart, tilted at the exact basic angle to the datum.'],
+  ['Example','p','Angularity 0.1 to A on a 30° face: the face must lie between two planes 0.1 mm apart, set at exactly 30° to datum A.'],
+  ['How to check','ul',['Set the part on a sine bar or angle plate at the basic angle, then sweep the face with a dial indicator.','A CMM can measure it directly.']],
+  ['Key points','ul',['The angle is a basic (boxed) dimension with no ± tolerance of its own. The zone does the controlling.','The tolerance is a width in millimetres, not degrees.','Used on chamfered seats, angled holes and inclined faces of fixtures.']]]},
+{id:'par',tag:'Orientation',t:'Parallelism',cap:'The top face of a plate held parallel to the bottom face, datum A.',
+ sum:'Parallelism controls how close a surface or an axis is to being parallel with a datum.',
+ secs:[['Tolerance zone','p','Two planes, the tolerance apart, parallel to the datum. For an axis, a cylinder written with Ø.'],
+  ['Example','p','Parallelism 0.05 to A on the top face of a plate: with the bottom face A on a surface plate, the top face must fit between two planes 0.05 mm apart.'],
+  ['How to check','ul',['Rest datum A on a surface plate and sweep the top face with a dial indicator. The full movement of the dial is the parallelism error.']],
+  ['Key points','ul',['It also controls the flatness of the face, but not its distance from the datum.','It must be smaller than the thickness tolerance to have any effect.','Used on guide ways, die sets, spacers and gauge blocks.']]]},
+{id:'pos',tag:'Location',t:'Position',cap:'A hole located by basic dimensions from datums B and C. Datum A is the back face.',
+ sum:'Position controls where a feature, such as a hole or pin, sits compared with its exact (true) position from the datums.',
+ secs:[['Tolerance zone','p','Usually a cylinder of the tolerance diameter, centred on the true position. The true position is set by basic dimensions from the datums.'],
+  ['Example','p','Position Ø0.1 to A, B and C on a hole: the axis of the hole must lie inside a Ø0.1 mm cylinder at its exact location.'],
+  ['How to check','ul',['A CMM measures the hole centre from the datums. The position error is 2 × the distance from the true centre.','A functional gauge with fixed pins checks holes quickly when the frame uses MMC.']],
+  ['Key points','ul',['A round zone that just encloses the square zone of equal ± limits has 57% more area, so more good parts pass.','Add MMC (circled M) to get bonus tolerance as the hole grows.','The most used GD&amp;T control, for bolt holes, dowels and hole patterns.']]]},
+{id:'conc',tag:'Location',t:'Concentricity',cap:'Median points of a small diameter around datum axis A.',
+ sum:'Concentricity controls how well the median points of a round feature line up with a datum axis.',
+ secs:[['Tolerance zone','p','A cylinder of the tolerance diameter on the datum axis. The midpoints of opposite points on the surface must fall inside it.'],
+  ['Example','p','Concentricity Ø0.05 to A on a stepped shaft: the midpoints of the small diameter must lie within a Ø0.05 mm cylinder on the axis of the large diameter A.'],
+  ['How to check','ul',['It needs many pairs of opposite points, so it is checked on a CMM or a roundness tester with software. It is slow and costly.']],
+  ['Key points','ul',['ASME Y14.5-2018 removed concentricity. Use position, runout or profile instead.','It is still found on older drawings and in ISO practice, so it is worth knowing.','Used where balance matters, such as fast rotating parts.']]]},
+{id:'sym',tag:'Location',t:'Symmetry',cap:'Median points of a slot centred on datum plane A.',
+ sum:'Symmetry controls how well the median points of a slot or tab are centred on a datum centre plane.',
+ secs:[['Tolerance zone','p','Two parallel planes, the tolerance apart, centred on the datum centre plane.'],
+  ['Example','p','Symmetry 0.1 to A on a slot: the midpoints between the two slot walls must lie between two planes 0.1 mm apart, centred on the middle of the part.'],
+  ['How to check','ul',['Measure both slot walls from each side of the part and compare the midpoints. A CMM makes this easier.']],
+  ['Key points','ul',['ASME Y14.5-2018 removed symmetry. Use position (often with MMC) or profile instead.','It is still found on older drawings and in ISO practice.','Used on keyways, slots and centred tabs.']]]},
+{id:'crun',tag:'Runout',t:'Circular runout',cap:'A shaft turned once on its datum axis under a dial indicator.',
+ sum:'Circular runout controls how much a round surface wobbles when the part turns once about a datum axis. Each circular section is checked on its own.',
+ secs:[['Tolerance zone','p','At each section, the dial movement in one full turn (full indicator movement, FIM) must not exceed the tolerance.'],
+  ['Example','p','Circular runout 0.05 to A on a pulley seat: with the shaft turning on datum axis A, the dial may move at most 0.05 mm at any one section.'],
+  ['How to check','ul',['Hold the part on the datum in V-blocks or between centres, set a dial indicator on the surface, turn the part once and read the movement.','Repeat at several sections.']],
+  ['Key points','ul',['It catches roundness and off-centre errors at each section together.','On a face, it controls the wobble of each circle on the face.','Used on shafts, pulleys, gears and bearing seats.']]]},
+{id:'trun',tag:'Runout',t:'Total runout',cap:'The dial travels the full length while the shaft turns.',
+ sum:'Total runout controls the whole surface at once while the part turns about a datum axis.',
+ secs:[['Tolerance zone','p','The dial moves along the whole surface while the part turns. The total movement over the whole surface must not exceed the tolerance.'],
+  ['Example','p','Total runout 0.03 to A on a motor shaft: turning the shaft on axis A and sweeping the dial along its full length, the reading may move at most 0.03 mm.'],
+  ['How to check','ul',['Between centres or in V-blocks, turn the part while the dial travels along the surface, parallel to the datum axis.']],
+  ['Key points','ul',['It is stricter than circular runout, because it also catches taper, bending and straightness errors.','On a face, it controls flatness and squareness of the face to the axis.','Used on high-speed shafts, spindles and rollers.']]]},
+{id:'datum',tag:'Basics',t:'Datums',cap:'Datum features A, B and C and the points they touch.',
+ sum:'Datums are the exact reference planes, axes and points that GD&amp;T measures from. They are set up from real features of the part, called datum features.',
+ secs:[['Primary, secondary, tertiary','ul',['Primary datum A: the part rests on it at 3 points.','Secondary datum B: touches at 2 points.','Tertiary datum C: touches at 1 point.','Together they lock all six degrees of freedom (the 3-2-1 rule).']],
+  ['On the drawing','p','A datum feature is shown by a letter in a box joined to a filled triangle on the surface or on the size dimension. The feature control frame lists datums in order of priority, left to right.'],
+  ['Key points','ul',['Pick datums from how the part is located when it is assembled, made and measured.','A surface plate, a vice or a gauge pin stands in for the exact datum during inspection.','Form controls (straightness, flatness, circularity, cylindricity) never use datums.']]]},
+{id:'mmc',tag:'Basics',t:'Maximum material condition (MMC)',cap:'Bonus tolerance grows as the hole moves away from MMC.',
+ sum:'MMC is the size at which a feature holds the most material: the smallest hole or the largest shaft. A circled M in a frame gives bonus tolerance as the feature moves away from MMC.',
+ secs:[['Bonus tolerance','p','For a hole, bonus = actual size − MMC size. For a shaft, bonus = MMC size − actual size. The bonus is added to the tolerance in the frame.'],
+  ['Example: hole Ø10.0 to 10.2, position Ø0.1 at MMC','ul',['At Ø10.0 (MMC): position tolerance Ø0.1.','At Ø10.1: Ø0.1 + 0.1 bonus = Ø0.2.','At Ø10.2 (LMC): Ø0.1 + 0.2 bonus = Ø0.3.']],
+  ['Key points','ul',['The virtual condition of this hole is 10.0 − 0.1 = Ø9.9, so a Ø9.9 gauge pin always fits.','MMC suits clearance fits such as bolts in holes, and allows fixed functional gauges.','LMC (circled L) is the opposite: the largest hole or the smallest shaft. It protects wall thickness.']]]}
+];
+const gdtNotes=()=>'<h3 id="g-list" style="scroll-margin-top:4.5rem">GD&amp;T symbol by symbol</h3><p class="sub">One note for each symbol and idea in the GD&amp;T post series, with its tolerance zone drawn out.</p>'+
+ jump(GDT.map(g=>['g-'+g.id,g.t.replace(/ \(.*\)/,'')]))+
+ GDT.map(g=>art('g-'+g.id,FIG['g_'+g.id](),g.cap,g.tag,g.t,g.sum,g.secs)).join('')+
+ '<p class="note" style="margin-bottom:1.6rem">These notes follow ASME Y14.5. ISO 1101 differs in places, so check the standard named on the drawing.</p>';
+
 /* ================= Slide content ================= */
 const PROC=[
 {id:'casting',n:'Casting',g:'Primary shaping',cap:'Sand casting mould. The dashed line is the parting line between cope and drag.',
@@ -821,9 +1069,10 @@ const SLIDES=[
 {name:'Calculation',desc:'Gear ratios, cutting speeds, stress, shafts and beams.',html:()=>page('Calculation','Six working calculators. Each has a diagram that shows what the inputs mean.',
  CALCS.map(calcHtml).join('')+
  '<h3>Formulas</h3>'+cards([['Gear ratio','Driven teeth ÷ driver teeth. Output speed = input speed ÷ ratio.'],['Torque','Output torque = input torque × ratio, before friction losses.'],['Stress','σ = F ÷ A, in MPa when force is in N and area in mm².'],['Material removal rate','Width of cut × depth of cut × feed rate, in mm³/min.']]))},
-{name:'Notes',desc:'Drawings, fits, threads, materials, roughness and safety.',html:()=>page('Notes','Short references to keep beside the machine or the CAD screen, each with an image.',
- jump([['n-gdt','GD&amp;T'],['n-fits','Limits and fits'],['n-thread','Threads'],['n-ssc','Materials'],['n-rough','Roughness'],['n-ortho','Drawing views']])+
+{name:'Notes',desc:'GD&T symbol by symbol, fits, threads, materials, roughness and safety.',html:()=>page('Notes','Short references to keep beside the machine or the CAD screen, each with an image.',
+ jump([['n-gdt','GD&amp;T'],['g-list','GD&amp;T by symbol'],['n-fits','Limits and fits'],['n-thread','Threads'],['n-ssc','Materials'],['n-rough','Roughness'],['n-ortho','Drawing views']])+
  art('n-gdt',FIG.gdt(),'The common GD&amp;T symbols.','Drawings','GD&amp;T symbols','Geometric dimensioning and tolerancing says how far a feature may vary in form, orientation and location, measured from datums.',[['Groups','ul',['Form: straightness, flatness, circularity, cylindricity. No datum needed.','Orientation: perpendicularity, angularity, parallelism. A datum is needed.','Location: position, concentricity, symmetry.','Runout: circular and total runout about a datum axis.','Profile: profile of a line and of a surface.']],['Reading a feature control frame','ol',['First box: the symbol, for example position.','Second box: the tolerance value, with Ø if the zone is a cylinder.','Remaining boxes: the datums A, B and C in order of priority.']],['Tip','p','Use position with datums for holes. It gives a round tolerance zone, which is larger than the square zone made by plus and minus limits.']])+
+ gdtNotes()+
  art('n-fits',FIG.fits(),'Tolerance zones of the hole and the shaft for three kinds of fit.','Tolerances','Limits and fits','A fit describes how tightly a shaft sits in a hole. The letter gives the position of the tolerance zone and the number gives its size.',[['Common fits','ul',['Clearance: H7/g6 sliding, H7/f7 running.','Transition: H7/k6 for locating parts.','Interference: H7/p6 press fit.']],['Example, Ø25 H7/g6','ul',['Hole: 25.000 to 25.021 mm.','Shaft: 24.980 to 24.993 mm.','Clearance: 0.007 to 0.041 mm.']],['Key points','ul',['In the hole-basis system the hole is H and the shaft letter changes. Holes are made with fixed tools such as reamers.','A smaller IT number means tighter tolerance and higher cost.','Check the values in a standard table for your size range.']]])+
  art('n-thread',FIG.thread(),'Parts of a metric external thread.','Fasteners','Metric threads','A metric thread is written M, the major diameter, then the pitch. For example M8 × 1.25.',[['Terms','ul',['Major diameter: the largest diameter, across the crests.','Minor diameter: the smallest diameter, at the roots.','Pitch: the distance from one crest to the next.','Thread angle: 60° between the flanks.']],['Key points','ul',['Coarse and fine: M8 × 1.25 is coarse; M8 × 1 is fine.','Tap drill is about the major diameter minus the pitch. M8 × 1.25 uses 6.8 mm.','Thread depth is about 0.61 × the pitch.','In steel, engage about 1 to 1.5 × the diameter.']]])+
  art('n-ssc',FIG.ssc(),'Stress-strain curve of a ductile steel.','Materials','Stress-strain and materials','The tensile test pulls a bar until it breaks. The curve shows how the metal behaves.',[['Reading the curve','ul',['Elastic region: the bar returns to its shape. The slope is Young\'s modulus E.','Yield strength: where permanent stretching starts. Designs stay below it.','Ultimate tensile strength (UTS): the highest stress reached.','Fracture: the bar breaks. Ductile metals neck first; brittle metals do not.']]])+
