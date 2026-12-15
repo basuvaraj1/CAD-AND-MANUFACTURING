@@ -1876,9 +1876,172 @@ const MANIM=(()=>{
     K.ln.setAttribute('d',d);for(let i=0;i<10;i++)op(K['p'+i],i<k-1||(i===k-1&&q>=1)?1:0);
     const on=k>=9;op(K.lb,on?1:0);const r=fr(t*1.2);at(K.rg,{r:6+10*r});op(K.rg,on&&t<10.2?1-r:0);
   }};
+
+  /* ================= Injection mould cycle and defects ================= */
+  const uid=()=>'u'+Math.random().toString(36).slice(2,8);
+  const PH='#f08a3c',PC='#8fb3d9';
+  const pcol=c=>mix(PH,PC,c);
+
+  /* ---------- Injection mould cycle ---------- */
+  M.mould={dur:14,steps:[[0,'The moving half closes and the clamp holds the two halves shut along the parting line.'],[1.6,'The screw pushes molten plastic from the nozzle into the sprue.'],[2.8,'Plastic flows through the gate and fills the gap between the cavity and the core.'],[5.4,'Holding pressure packs in a little more plastic while it shrinks.'],[7,'Water in the cooling channels takes the heat away until the part is solid.'],[9.4,'The moving half opens along the parting line. The part stays on the core.'],[11,'The ejector plate pushes the pins forward and they push the part off the core.'],[12.6,'The part drops out, the pins go back, and the cycle starts again.']],
+  build:()=>{const id=uid();return svg('Injection mould working: close, fill, hold, cool, open and eject',
+    `<defs><clipPath id="${id}"><rect data-k="fc" x="135" y="40" width="0" height="40"/></clipPath></defs>`+
+    G('mv',R(20,76,230,40,'st')+R(105,62,60,14,'st')+R(20,116,40,60,'st')+R(210,116,40,60,'st')+R(20,176,230,16,'dk')+R(32,52,10,56,'dk')+Ck('c2',60,96,5,'sky')+Ck('c3',210,96,5,'sky')+
+      G('ej',R(70,116,130,10,'st')+R(70,126,130,10,'dk')+R(113,62,4,64,'dk')+R(153,62,4,64,'dk')))+
+    G('pt',`<g clip-path="url(#${id})">${Pk('pp','M90 50H180V76H165V62H105V76H90Z','o')}</g>`+Pk('sp','','o'))+
+    R(20,14,230,16,'dk')+R(20,30,70,46,'st')+R(180,30,70,46,'st')+R(90,30,90,20,'st')+P('126,14 138,14 136,50 128,50','air')+Pk('sp2','','o')+Ck('c0',60,44,5,'sky')+Ck('c1',210,44,5,'sky')+
+    '<path d="M20 76H250" class="dash"/>'+G('nz',P('122,0 142,0 135,13 129,13','dk'))+TG('ph','','start')+
+    L(132,20,268,16,'Sprue (plastic enters)')+L(240,40,268,38,'Cavity plate (fixed half)')+G('pag',LF('pa',178,60,268,62,'Plastic part'))+L(250,76,268,86,'Parting line')+
+    LF('cp',240,102,268,108,'Core plate (moving half)')+LF('cc',210,96,268,130,'Cooling channel')+LF('ep',157,120,268,152,'Ejector pins')+LF('el',200,131,268,174,'Ejector plate')+LF('mc',240,184,268,208,'Moving clamp plate'))},
+  frame(t,K){
+    const g=t<1.5?36-36*sg(t,0,1.5):t<9.4?0:36*sg(t,9.4,10.8);
+    const e=t<11?0:t<12?-12*sg(t,11,12):t<13.2?-12+12*sg(t,12.6,13.2):0;
+    tr(K.mv,0,g);tr(K.ej,0,e);
+    const sf=sg(t,1.6,2.8),cf=sg(t,2.8,5.2),hold=t>=5.4&&t<7,cool=sg(t,7,9.4),c=pcol(cool);
+    const yb=14+36*sf,w=(yb-14)/36*2,sd=sf>0?`M126 14H138L${n(138-w)} ${n(yb)}H${n(126+w)}Z`:'';
+    const fall=t<12.6?0:sg(t,12.6,13.4);
+    const on=t<13.4;K.sp2.setAttribute('d',t<9.4?sd:'');K.sp.setAttribute('d',t>=9.4&&on?sd:'');
+    [K.pp,K.sp,K.sp2].forEach(x=>fillK(x,c));
+    at(K.fc,{x:135-46*cf,width:92*cf});
+    tr(K.pt,0,(t>=9.4?g+e:0)+60*fall);op(K.pt,on?1:0);
+    for(let i=0;i<4;i++)fillK(K['c'+i],t>=7&&t<9.6?mix('#9ec3ff','#3f6fd8',.5+.5*Math.sin(t*8+i)):'#9ec3ff');
+    tr(K.nz,0,t>1.2&&t<7.2?0:-6);
+    const lb=t<1.5?'Clamp closes':t<5.4&&t>=1.6?'Injecting':hold?'Holding pressure':t>=7&&t<9.4?'Cooling':t>=9.4&&t<11?'Mould opens':t>=11&&t<12.6?'Ejecting':'';
+    K.ph.textContent=lb;mvT(K,'ph',150,11,'start');
+    mvL(K,'cp',240,102+g,268,108);mvL(K,'cc',210,96+g,268,130);mvL(K,'ep',157,120+g+e,268,152);mvL(K,'el',200,131+g+e,268,174);mvL(K,'mc',240,184+g,268,208);
+    mvL(K,'pa',178,60+(t>=9.4?g+e:0)+60*fall,268,62);op(K.pag,on&&cf>.5?1:0);
+  }};
+
+  /* ---------- shared top view of a plate cavity ---------- */
+  const PX=60,PY=60,PW=280,PH2=100;
+  const plate=(id,inner)=>`<defs><clipPath id="${id}"><rect x="${PX}" y="${PY}" width="${PW}" height="${PH2}"/></clipPath></defs>`+
+    R(PX,PY,PW,PH2,'air')+R(14,102,12,16,'dk')+Rk('rn',26,106,34,8,'')+`<g clip-path="url(#${id})">${inner}</g>`+
+    `<rect x="${PX}" y="${PY}" width="${PW}" height="${PH2}" class="o" style="fill:none"/>`+L(40,114,40,146,'Runner and gate');
+  const melt=(k,cx,cy)=>`<circle data-k="${k}" cx="${cx}" cy="${cy}" r="0" class="o" style="stroke:#c8501e"/>`;
+
+  /* ---------- Short shot ---------- */
+  M.dshort={dur:10,steps:[[0,'Molten plastic enters the cavity through the gate.'],[1.5,'The flow front slows down as the plastic touches the cold mould and cools.'],[4.4,'The front freezes before the cavity is full. The part is missing material: a short shot.'],[6.2,'Cause: too little plastic or pressure, a cold melt or mould, thin walls far from the gate, or blocked vents.'],[8.2,'Fix: raise the shot size and injection pressure or speed, raise melt and mould temperature, and add vents.']],
+  build:()=>{const id=uid();return svg('Short shot forming: the plastic freezes before the cavity is full',
+    plate(id,melt('m',PX,110)+Pk('ms','','','fill:rgba(224,69,58,.18);stroke:#e0453a;stroke-width:2;stroke-dasharray:5 4;fill-rule:evenodd'))+
+    TG('tg','Missing material','middle')+L(80,62,90,36,'Cavity (top view)'))},
+  frame(t,K){
+    const r=8+222*(1-Math.pow(1-cl(t/4.4),2.2)),c=pcol(sg(t,3,6));at(K.m,{r});fillK(K.m,c);fillK(K.rn,c);
+    K.ms.setAttribute('d',t>=4.4?`M${PX} ${PY}h${PW}v${PH2}h-${PW}Z M${PX+r} 110a${n(r)} ${n(r)} 0 1 0 -${n(2*r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(2*r)} 0Z`:'');
+    mvT(K,'tg',338,178,'end');op(K.tg,t>=4.4?1:0);tc(0,'#e0453a','700')(K.tg);
+  }};
+
+  /* ---------- Flash ---------- */
+  M.dflash={dur:10,steps:[[0,'The clamp holds the two mould halves together along the parting line.'],[1,'Plastic fills the cavity under high injection pressure.'],[3.4,'The pressure pushes the halves apart a little and plastic squeezes into the gap.'],[5,'It freezes as a thin fin on the parting line: flash. It has to be trimmed off.'],[6.6,'Cause: clamp force too low for the part area, worn or damaged parting faces, or too much injection or holding pressure.'],[8.4,'Fix: raise the clamp tonnage, repair and clean the parting faces, and lower the injection or holding pressure.']],
+  build:()=>svg('Flash forming: plastic squeezes out along the parting line',
+    R(40,40,340,58,'st')+R(100,80,200,18,'air')+L(330,60,350,30,'Fixed half')+
+    G('mv',R(40,98,340,58,'st')+R(100,98,200,18,'air')+L(330,140,300,182,'Moving half')+G('ca',A(210,206,210,166))+T2(218,200,'Clamp force','start',10,600))+
+    R(40,94,60,8,'air')+Rk('rn',40,94,60,8,'')+Rk('pl',100,80,0,36,'')+Rk('fl',300,97,0,6,'')+
+    '<path d="M40 98H100M300 98H380" class="dash"/>'+L(60,98,70,180,'Parting line')+
+    TG('a1','','middle')+G('flg',LF('fl',330,100,350,72,'Flash'))),
+  frame(t,K){
+    const f=sg(t,1,3.4),open=t<3.4?0:t<5?3*sg(t,3.4,4.2):t<9.4?3:3-3*sg(t,9.4,10),c=pcol(sg(t,5,7));
+    tr(K.mv,0,open);at(K.pl,{width:200*f,height:36+open});[K.pl,K.rn,K.fl].forEach(x=>fillK(x,c));
+    const fw=t<3.6?0:60*sg(t,3.6,5);at(K.fl,{width:fw,height:2+open});op(K.fl,t<9.4?1:1-sg(t,9.4,10));
+    K.a1.textContent=t>=2&&t<5?'Injection pressure pushes the halves apart':'';mvT(K,'a1',150,224,'middle');
+    op(K.flg,fw>20?1:0);
+  }};
+
+  /* ---------- Sink marks ---------- */
+  const sinkTop=(d)=>{let p='';for(let x=60;x<=340;x+=4){const y=100+d*Math.exp(-(((x-200)/26)**2));p+=(x===60?'M':'L')+`${x} ${n(y)}`}return p};
+  M.dsink={dur:10,steps:[[0,'Cross-section of a part with a thick rib under the wall, just after filling.'],[1,'The outside cools first and forms a solid skin. The thick rib stays hot inside longest.'],[3.6,'As the hot core cools it shrinks and pulls the surface in above the rib.'],[5.4,'A shallow dent is left on the show face: a sink mark.'],[6.6,'Cause: a thick section next to a thin one, low or short holding pressure, or too short a cooling time.'],[8.4,'Fix: core out thick ribs (rib about 0.5 to 0.6 of the wall), raise holding pressure and time, and gate near the thick section.']],
+  build:()=>svg('Sink mark forming over a thick rib as the part cools',
+    Pk('sec','','o')+Ck('core',200,140,0,'')+Pk('wc','','','fill:none;stroke-width:6;stroke-linecap:round')+
+    G('skg',LF('sk',200,100,240,50,'Sink mark'))+L(230,160,280,186,'Thick rib')+L(90,110,70,150,'Wall')+TG('tg','Hot core shrinks','middle')),
+  frame(t,K){
+    const d=t<3.6?0:5*sg(t,3.6,5.4)*(t<9.4?1:1-sg(t,9.4,10)),cool=sg(t,.6,3),c=pcol(cool);
+    K.sec.setAttribute('d',sinkTop(d)+'L340 120H222V178H178V120H60Z');fillK(K.sec,c);
+    const hc=t<1?1:1-sg(t,1,6);at(K.core,{r:16*hc+.01});fillK(K.core,PH);K.core.style.stroke='none';op(K.core,hc>.02?1:0);
+    K.wc.setAttribute('d','M66 110H172M228 110H334');K.wc.style.stroke=PH;op(K.wc,1-sg(t,.8,2.6));
+    op(K.skg,d>2?1:0);at(K.skD,{cy:100+d});K.skL.setAttribute('d',`M200 ${n(100+d)}L240 50`);
+    mvT(K,'tg',200,212,'middle');op(K.tg,t>1.4&&t<5.4?1:0);
+  }};
+
+  /* ---------- Warpage ---------- */
+  M.dwarp={dur:10,steps:[[0,'A flat plate cools in the mould. One side of the mould is hotter than the other.'],[2,'The mould opens and the part is ejected while it is still warm.'],[3.4,'The hotter side keeps cooling and shrinking after the colder side has stopped.'],[4.4,'The uneven shrinkage bends the part out of flat: warpage.'],[6.4,'Cause: uneven cooling, uneven wall thickness, or uneven fibre orientation and shrinkage.'],[8.4,'Fix: balance the cooling on both halves, keep walls even, cool longer, and add ribs to stiffen the part.']],
+  build:()=>svg('Warpage: uneven shrinkage bends a flat plate',
+    G('mt',R(50,40,320,60,'st')+'<rect x="50" y="40" width="320" height="60" style="fill:rgba(224,69,58,.25)"/>'+T2(210,62,'Hotter mould half','middle',10,600))+
+    G('mb',R(50,124,320,60,'st')+'<rect x="50" y="124" width="320" height="60" style="fill:rgba(79,134,255,.22)"/>'+T2(210,170,'Colder mould half','middle',10,600))+
+    Pk('pt','','o')+Pk('ht','','','fill:none;stroke-width:5;stroke-linecap:round')+
+    '<path d="M60 112H360" class="dash" data-k="fl"/>'+TG('tg','Flat shape it should have','start')+TG('t2','Hot side shrinks more','middle')),
+  frame(t,K){
+    const op1=sg(t,2,3.2);tr(K.mt,0,-40*op1);tr(K.mb,0,46*op1);op(K.mt,1-op1*.6);op(K.mb,1-op1*.6);
+    const k=t<3.4?0:.0011*sg(t,3.4,5.6)*(t<9.4?1:1-sg(t,9.4,10));
+    const yc=x=>112-k*(x-210)**2;let a='',b='';
+    for(let x=60;x<=360;x+=6){a+=(x===60?'M':'L')+`${x} ${n(yc(x)-6)}`;b=`L${x} ${n(yc(x)+6)}`+b}
+    K.pt.setAttribute('d',a+b+'Z');fillK(K.pt,pcol(sg(t,1,4)));
+    let h='';for(let x=66;x<=354;x+=6)h+=(x===66?'M':'L')+`${x} ${n(yc(x)-4)}`;K.ht.setAttribute('d',h);K.ht.style.stroke=PH;op(K.ht,t<5.6?1-sg(t,4,5.6)*.6:.4*(t<9.4?1:0));
+    op(K.fl,k>0?1:0);mvT(K,'tg',250,132);op(K.tg,k>.0005?1:0);mvT(K,'t2',210,82,'middle');op(K.t2,t>3.4&&t<8?1:0);
+  }};
+
+  /* ---------- Weld line ---------- */
+  M.dweld={dur:10,steps:[[0,'Plastic flows from the gate towards a hole in the part.'],[1.8,'The pin that forms the hole splits the flow into two fronts.'],[3.2,'The two fronts flow round the pin and meet behind it.'],[4.4,'Their cooled skins do not fully mix, so a weak line is left: a weld line.'],[6.2,'Cause: flow fronts meeting round holes or from two gates, with the melt or mould too cold to fuse them.'],[8.2,'Fix: raise melt and mould temperature and injection speed, move the gate, and add a vent where the fronts meet.']],
+  build:()=>{const id=uid(),i2=uid();return svg('Weld line forming where two flow fronts meet behind a hole',
+    `<defs><clipPath id="${i2}"><path d="M${PX} ${PY}H${PX+PW}V88H200V132H${PX+PW}V${PY+PH2}H${PX}Z"/></clipPath></defs>`+
+    plate(id,`<g clip-path="url(#${i2})">${melt('m',PX,110)}</g>`+Rk('ft',200,88,140,0,'')+Rk('fb',200,132,140,0,''))+
+    C(200,110,20,'dk')+Pk('wl','M222 110H340','','stroke:#e0453a;stroke-width:3;stroke-dasharray:6 4')+L(190,96,170,36,'Core pin (makes the hole)')+G('wlg',LF('wl',290,110,300,186,'Weld line')))},
+  frame(t,K){
+    const r=8+320*sg(t,0,4.4),c=pcol(sg(t,4,7));at(K.m,{r});[K.m,K.rn,K.ft,K.fb].forEach(x=>fillK(x,c));K.ft.style.stroke=K.fb.style.stroke='none';
+    const x0=Math.max(200,Math.min(340,PX+r-30)),h=22*sg(t,2.4,4.4);
+    at(K.ft,{x:200,width:x0-200,height:h});at(K.fb,{x:200,y:132-h,width:x0-200,height:h});
+    const s=t>=4.4?1:0;op(K.wl,s);op(K.wlg,s);
+  }};
+
+  /* ---------- Voids ---------- */
+  M.dvoid={dur:10,steps:[[0,'Cross-section of a thick part just after filling.'],[1,'The outside freezes first into a rigid skin.'],[3,'The hot core keeps shrinking, but the stiff skin does not move in.'],[4.6,'The shrinking core pulls apart inside and leaves a bubble: a void. The surface looks fine.'],[6.4,'Cause: thick sections, low or short holding pressure, a gate that freezes too early, or wet material.'],[8.4,'Fix: raise holding pressure and time, make the gate bigger, dry the material, and design thinner, even walls.']],
+  build:()=>svg('Void forming inside a thick section as the core shrinks',
+    Pk('pt','M90 60H330V170H90Z','o')+
+    `<ellipse data-k="core" cx="210" cy="115" rx="0" ry="0" class="o" style="stroke:none"/>`+`<ellipse data-k="vd" cx="210" cy="115" rx="0" ry="0" class="o dk"/>`+
+    G('vdg',LF('vd',220,115,280,200,'Void (empty bubble)'))+L(320,64,350,40,'Rigid skin')+TG('tg','Hot core shrinks','middle')),
+  frame(t,K){
+    const c=pcol(sg(t,.6,3));fillK(K.pt,c);
+    const hc=t<1?1:1-sg(t,1,6.4);at(K.core,{rx:110*hc,ry:48*hc});fillK(K.core,PH);
+    const v=t<3?0:sg(t,3,5)*(t<9.4?1:1-sg(t,9.4,10));at(K.vd,{rx:16*v+.01,ry:9*v+.01});op(K.vd,v>.02?1:0);
+    op(K.vdg,v>.5?1:0);mvT(K,'tg',210,36,'middle');op(K.tg,t>1&&t<5?1:0);
+  }};
+
+  /* ---------- Burn marks ---------- */
+  M.dburn={dur:10,steps:[[0,'Plastic enters from the gate and pushes the air in the cavity ahead of it.'],[1.8,'The last corner to fill has no vent, so the air is trapped there.'],[3.4,'The plastic squeezes the trapped air so fast that it gets very hot, like a diesel engine.'],[4.6,'The hot air scorches the plastic and leaves a black or brown mark: a burn mark.'],[6.2,'Cause: trapped air with no vent, injection too fast at the end of fill, or melt too hot or held too long.'],[8.2,'Fix: add or clean vents at the last place to fill, slow the injection at the end, and lower the melt temperature.']],
+  build:()=>{const id=uid();return svg('Burn mark forming where trapped air is squeezed and heated',
+    plate(id,melt('m',PX,110)+Ck('air',322,144,12,'')+Ck('bm',324,146,0,''))+
+    G('arg',LF('ar',318,140,300,196,'Trapped air'))+TG('tg','No vent here','end'))},
+  frame(t,K){
+    const r=8+290*(1-Math.pow(1-cl(t/4.6),1.6)),c=pcol(sg(t,5,7.5));at(K.m,{r});fillK(K.m,c);fillK(K.rn,c);
+    const d=Math.hypot(322-PX,144-110),q=cl((r-(d-60))/60),ar=12-8*q;
+    at(K.air,{r:ar});fillK(K.air,mix('#e8f1ff','#ffd54a',q));K.air.style.fill=q<.95?mix(mix('#e8f1ff','#ffd54a',q),'#ff6a00',cl((q-.6)/.4)):'#ff6a00';op(K.air,t<4.8?1:0);
+    const b=t<4.6?0:sg(t,4.6,5.4)*(t<9.4?1:1-sg(t,9.4,10));at(K.bm,{r:8*b+.01});fillK(K.bm,'#2b1d14');op(K.bm,b>.02?1:0);
+    op(K.arg,t>.5&&t<4.6?1:0);mvL(K,'ar',322-ar*.6,144-ar*.6,300,196);
+    mvT(K,'tg',334,52,'end');op(K.tg,t>1.8&&t<6?1:0);
+  }};
+
+  /* ---------- Flow lines ---------- */
+  M.dflow={dur:10,steps:[[0,'Plastic enters the cavity through a small gate.'],[1,'The melt is too cool, so its outer skin freezes against the mould as it flows.'],[2,'The front stops and starts, and each pause leaves a ripple on the surface.'],[4.6,'Wavy bands or rings near the gate stay on the part: flow lines.'],[6.2,'Cause: low melt or mould temperature, slow injection, or a small or sharp gate.'],[8.2,'Fix: raise injection speed, melt and mould temperature, and make the gate bigger with rounded corners.']],
+  build:()=>{const id=uid();return svg('Flow lines forming as ripples near the gate',
+    plate(id,melt('m',PX,110)+Array.from({length:10},(_,i)=>`<circle data-k="w${i}" cx="${PX}" cy="110" r="${24+i*15}" style="fill:none;stroke:#9c4a18;stroke-width:1.6" opacity="0"/>`).join(''))+
+    G('fwg',LF('fw',150,100,190,36,'Flow lines (ripples)'))+L(300,150,280,196,'Smooth area further on'))},
+  frame(t,K){
+    const r=8+300*sg(t,0,4.6),c=pcol(sg(t,4.6,7));at(K.m,{r});fillK(K.m,c);fillK(K.rn,c);
+    for(let i=0;i<10;i++){const R0=24+i*15;op(K['w'+i],r>R0?(1-i*.09):0);K['w'+i].style.stroke=mix('#9c4a18','#5a7ea8',sg(t,4.6,7))}
+    const s=t>4.6?1:0;op(K.fwg,s);
+  }};
   return M;
 })();
 
+const snapA=(id,t)=>{const A=MANIM[id],d=document.createElement('div');d.innerHTML=A.build();const K={};d.querySelectorAll('[data-k]').forEach(e=>K[e.dataset.k]=e);A.frame(t,K);return d.innerHTML};
+const animW=(id,name,h)=>h.replace('<div class="fig">',`<div class="fig anim" data-anim="${id}"><button type="button" class="playb" aria-label="Play the ${name} animation">&#9654; See it work</button>`);
+const DEFECTS=[
+ {id:'dshort',t:'Short shot',at:6,cap:'The flow front freezes before the cavity is full.',sum:'The part comes out incomplete because the plastic stopped flowing before it reached every corner of the cavity.',look:'Missing corners, thin ribs or edges far from the gate.',cause:['Shot size too small, or too little injection pressure or speed.','Melt or mould too cold, so the plastic freezes early.','Walls too thin, or the flow path from the gate too long.','Vents blocked, so trapped air stops the flow.'],fix:['Raise the shot size and the injection pressure or speed.','Raise the melt and mould temperature.','Thicken thin walls or add a gate nearer the far end.','Clean the vents or add new ones at the last place to fill.']},
+ {id:'dflash',t:'Flash',at:6,cap:'Plastic squeezes into the parting line gap and freezes as a thin fin.',sum:'A thin fin of extra plastic forms where the two mould halves meet, or round ejector pins and inserts.',look:'Thin, sharp fins along the parting line or round pins.',cause:['Clamp force too low for the projected area of the part.','Parting faces worn, damaged or dirty, so they do not seal.','Injection or holding pressure too high, or the melt too hot and runny.'],fix:['Raise the clamp tonnage, or use a bigger machine.','Repair, clean and re-fit the parting faces.','Lower the injection and holding pressure, and lower the melt temperature.']},
+ {id:'dsink',t:'Sink marks',at:7,cap:'The hot core of the thick rib shrinks and pulls the surface in.',sum:'A shallow dent on the surface, usually opposite a thick rib, boss or wall junction.',look:'Small dips or dull patches on a flat face, right above ribs and bosses.',cause:['A thick section next to a thin one, so the thick part cools and shrinks later.','Holding pressure too low or held too short a time.','Gate too small or too far away, so it freezes before the thick area is packed.'],fix:['Core out thick areas and keep ribs to about 0.5 to 0.6 of the wall thickness.','Raise the holding pressure and holding time.','Make the gate bigger or put it near the thick section, and cool longer.']},
+ {id:'dwarp',t:'Warpage',at:7,cap:'The hotter side shrinks more after ejection and bends the plate.',sum:'The part twists or bends out of its intended shape after it leaves the mould.',look:'A plate that rocks on a flat table, or a box whose walls bow in or out.',cause:['One mould half hotter than the other, so the two sides shrink by different amounts.','Uneven wall thickness.','Glass fibres lining up with the flow, so shrinkage differs along and across the flow.','Ejected too hot, before the part is stiff enough.'],fix:['Balance the cooling so both halves are at the same temperature.','Keep wall thickness even and add ribs to stiffen flat areas.','Move the gate to change the flow and fibre direction.','Cool longer before ejection.']},
+ {id:'dweld',t:'Weld lines',at:6,cap:'Two flow fronts meet behind the core pin and leave a line.',sum:'A visible line, and a weak spot, where two flow fronts meet and do not fully fuse.',look:'A thin line or V-notch behind holes, or between two gates.',cause:['The flow splits round a core pin or comes from two gates.','Melt or mould too cold, so the fronts have a cooled skin when they meet.','Air trapped where the fronts meet.'],fix:['Raise the melt and mould temperature and the injection speed.','Move the gate so the fronts meet in a less loaded, less visible place.','Add a vent or an overflow well where the fronts meet.']},
+ {id:'dvoid',t:'Voids',at:7,cap:'The shrinking core pulls apart inside the rigid skin.',sum:'An empty bubble inside a thick section. The outside often looks fine, so it is found by cutting the part or with an X-ray.',look:'Bubbles in clear parts, or holes when a thick part is cut open.',cause:['Thick sections that shrink a lot inside.','Holding pressure too low or too short, or a gate that freezes early.','Moisture in the material that turns to gas.'],fix:['Raise the holding pressure and time, and make the gate bigger.','Dry the material before moulding.','Design thinner, even walls and core out thick areas.']},
+ {id:'dburn',t:'Burn marks',at:7,cap:'Trapped air is squeezed, heats up and scorches the plastic.',sum:'Black or brown scorch marks, usually at the last place to fill or at the end of a rib.',look:'Dark spots or streaks at corners, rib ends and blind pockets.',cause:['Air trapped with no vent, so it is squeezed and heats up (the diesel effect).','Injection too fast at the end of the fill.','Melt too hot, or held too long in the barrel.'],fix:['Add or clean vents at the last place to fill.','Slow the injection speed near the end of the fill.','Lower the melt temperature and shorten the time in the barrel.']},
+ {id:'dflow',t:'Flow lines',at:7,cap:'The front stops and starts and leaves ripples near the gate.',sum:'Wavy lines, bands or rings on the surface, usually near the gate.',look:'Ripples or rings round the gate, or streaks that follow the flow.',cause:['Melt or mould too cold, so the skin freezes in waves.','Injection speed too slow.','Gate too small or with sharp corners.'],fix:['Raise the injection speed.','Raise the melt and mould temperature.','Make the gate bigger and round its corners.']}];
 const mkA=(m,p)=>mk(m,p).replace('<div class="fig">',`<div class="fig anim" data-anim="${m.id}"><button type="button" class="playb" aria-label="Play the ${m.t} working animation">&#9654; See it work</button>`);
 
 (()=>{
@@ -1949,9 +2112,9 @@ const SLIDES=[
  art('n-rough',FIG.rough(),'Surface profile and the Ra symbol.','Surface','Surface roughness','Ra is the average distance of the surface profile from its mean line, in micrometres.',[['Typical Ra','ul',['Sand casting: 12.5 to 25 µm.','Turning and milling: 0.8 to 6.3 µm.','Grinding: 0.1 to 1.6 µm.']],['Key points','ul',['A lower Ra costs more.','Specify it only where function needs it, such as seals, bearings and sliding fits.']]])+
  art('n-ortho',FIG.ortho(),'The same part drawn in first-angle and third-angle projection.','Drawings','Drawing views','A drawing shows the part in views, each looking straight at one face. Two layouts are in use.',[['Layouts','ul',['Third angle: the top view sits above the front view. Used in the USA and Canada.','First angle: the top view sits below the front view. Used in India and Europe.','Always check the projection symbol in the title block.']],['Key points','ul',['Visible edges are solid lines and hidden edges are dashed.','Add a section view for internal features.']]])+
  '<h3>More references</h3>'+[['Hardness scales',['HRC for hardened steel.','HRB for softer metals.','HB (Brinell) for castings and forgings.','HV (Vickers) for thin sections and coatings.']],['Unit conversions',['1 in = 25.4 mm.','1 MPa = 1 N/mm².','1 kgf = 9.81 N.','1 hp = 0.746 kW.']],['Workshop safety',['Wear eye protection; tie back hair and remove loose clothing.','No gloves near rotating tools.','Keep guards in place and clamp the work securely.','Never leave the chuck key in the chuck.']]].map(([h,a])=>`<details><summary>${h}</summary><ul>${li(a)}</ul></details>`).join(''))},
-{name:'CAD Tutorials',desc:'SolidWorks, AutoCAD and injection mould design, with labelled diagrams.',html:()=>page('CAD Tutorials','The three skills behind the channel: SolidWorks modelling, AutoCAD drafting and injection mould design. Full slide decks are on the Downloads slide.',
+{name:'CAD Tutorials',desc:'SolidWorks, AutoCAD and injection mould design, with labelled diagrams.',html:()=>page('CAD Tutorials','The three skills behind the channel: SolidWorks modelling, AutoCAD drafting and injection mould design. Full slide decks are on the Downloads slide. Tap the mould and moulding defect images to watch them work.',
  '<h3>Learning path</h3>'+wide(FIG.cadpath(),'A sensible order for learning CAD, from the first sketch to toolpaths.')+
- jump([['c-sw','SolidWorks sketching'],['c-feat','Features'],['c-acad','AutoCAD'],['c-mould','Mould design']])+
+ jump([['c-sw','SolidWorks sketching'],['c-feat','Features'],['c-acad','AutoCAD'],['c-mould','Mould design'],['c-defects','Moulding defects']])+
  '<h3>SolidWorks</h3>'+
  art('c-sw',FIG.skcon(),'A sketch with relations and dimensions. Black lines are fully defined.','SolidWorks','Sketching in SolidWorks','Every part starts as a 2D sketch on a plane. A well-defined sketch rebuilds correctly when you change a dimension.',[['Steps','ol',['Start a new part and pick a plane: Front, Top or Right.','Open the Sketch tab and choose Line, Rectangle or Circle.','Draw the shape roughly, then add relations: horizontal, vertical, equal, concentric or midpoint.','Use Smart Dimension to give each size a value.','Check that the sketch is fully defined, then exit the sketch.']],['Useful tools','ul',['Trim Entities and Offset Entities clean up and copy outlines.','Mirror Entities makes symmetric shapes.','A centreline is needed for revolve profiles and mirroring.','Sketch Fillet rounds corners inside the sketch.']],['Key points','ul',['Add relations first and dimensions second.','Start the sketch at the origin so the part is easy to place later.','A fully defined sketch turns black. Blue lines can still move.']]])+
  art('c-feat',FIG.ftree(),'A feature tree. Each feature builds on the one above it.','SolidWorks','Features and the feature tree','Features are the building steps of a 3D model. The feature tree lists them in order, and the order matters.',[['Common features','ul',['Extruded Boss/Base adds material by pushing a sketch along a direction.','Extruded Cut removes material.','Revolved Boss/Base spins a profile about an axis, for shafts and pulleys.','Fillet and Chamfer finish the edges.','Shell hollows a part to a wall thickness.','Linear and Circular Pattern repeat a feature.']],['Key points','ul',['Rename important features so the tree can be read.','Add fillets last. Early fillets often fail when a sketch is edited.','Use patterns instead of copying features by hand.','Roll the tree back to edit an early feature, then roll forward.']]])+
@@ -1959,7 +2122,9 @@ const SLIDES=[
  cards([['LINE (L)','Draws straight segments. Turn on Ortho (F8) to keep them horizontal or vertical.'],['CIRCLE (C)','Draws a circle from its centre and a radius or diameter.'],['OFFSET (O)','Copies a line or shape at a set distance. Fast for walls and slots.'],['TRIM (TR)','Cuts lines back to a cutting edge.'],['FILLET (F)','Rounds a corner with a set radius.'],['DIMLINEAR (DLI)','Adds a horizontal or vertical dimension.']])+
  '<p class="sub" style="margin-top:1.2rem">A clean drawing workflow:</p>'+steps([['Set units and layers','Choose millimetres, then make layers for outline, centrelines, dimensions and text.'],['Draw at full size','Always draw 1:1. The scale is set when you plot.'],['Use object snaps','Turn on endpoint, midpoint, centre and intersection snaps (F3) to be exact.'],['Dimension and annotate','Add dimensions, tolerances and notes on their own layers.'],['Plot','Use a layout, set the scale on the viewport and plot to PDF.']])+
  '<h3>Injection mould design</h3>'+
- art('c-mould',FIG.mould(),'Cross-section of a two-plate injection mould.','Mould design','How an injection mould works','Molten plastic is injected into a closed steel mould and cools. The mould then opens and ejector pins push the part out.',[['The cycle','ol',['The mould closes and the clamp holds it shut.','Plastic is injected through the sprue, runner and gate into the cavity.','Pressure is held while the plastic shrinks, and cooling water takes the heat away.','The moving half opens along the parting line.','Ejector pins push the part off the core.']],['Main parts','ul',['Cavity and core form the outside and inside of the part.','The sprue bush and gate feed the plastic.','Cooling channels keep the mould at an even temperature.','Ejector pins and the ejector plate push the part out.','Guide pins keep the two halves in line.']],['Key points','ul',['Add 1 to 2 degrees of draft on walls so the part releases.','Keep wall thickness even to avoid sink marks and warping.','Put the gate where the part fills well and where its mark is acceptable.']]])+
+ animW('mould','injection mould cycle',art('c-mould',FIG.mould(),'Cross-section of a two-plate injection mould. Tap it to watch one moulding cycle.','Mould design','How an injection mould works','Molten plastic is injected into a closed steel mould and cools. The mould then opens and ejector pins push the part out.',[['The cycle','ol',['The mould closes and the clamp holds it shut.','Plastic is injected through the sprue, runner and gate into the cavity.','Pressure is held while the plastic shrinks, and cooling water takes the heat away.','The moving half opens along the parting line.','Ejector pins push the part off the core.']],['Main parts','ul',['Cavity and core form the outside and inside of the part.','The sprue bush and gate feed the plastic.','Cooling channels keep the mould at an even temperature.','Ejector pins and the ejector plate push the part out.','Guide pins keep the two halves in line.']],['Key points','ul',['Add 1 to 2 degrees of draft on walls so the part releases.','Keep wall thickness even to avoid sink marks and warping.','Put the gate where the part fills well and where its mark is acceptable.']]]))+
+ '<h3 id="c-defects" style="scroll-margin-top:4.5rem">Moulding defects</h3><p class="sub">The eight most common faults in moulded parts, what causes each one and how to fix it. Tap an image to watch the defect form.</p>'+jump(DEFECTS.map(d=>['c-'+d.id,d.t]))+
+ DEFECTS.map(d=>animW(d.id,d.t+' defect',art('c-'+d.id,snapA(d.id,d.at),d.cap,'Moulding defect',d.t,d.sum,[['What it looks like','p',d.look],['Causes','ul',d.cause],['Fixes','ul',d.fix]]))).join('')+
  wide(FIG.flowmould(),'A typical order of work when designing a mould.')+
  '<h3>Common moulding defects</h3>'+cards([['Short shot','The cavity does not fill. Raise injection pressure or melt temperature, or enlarge the gate.'],['Flash','Thin extra plastic at the parting line. Check clamp force and how well the halves fit.'],['Sink marks','Dents over thick sections. Thin the section and hold the packing pressure longer.'],['Warpage','The part bends after ejection. Cool evenly and keep the walls uniform.'],['Weld lines','Lines where two flows meet. Raise the melt temperature or move the gate.'],['Burn marks','Dark spots from trapped air. Add vents.']])+
  '<p class="note">The full troubleshooting deck is on the Downloads slide.</p>'+
