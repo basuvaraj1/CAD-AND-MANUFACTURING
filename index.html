@@ -78,6 +78,14 @@ button{font:inherit;cursor:pointer}
 .proc p,.proc li{font-size:.95rem}
 .proc ol,.proc ul{padding-left:1.2rem;display:grid;gap:.25rem}
 .tag{display:inline-block;background:#e1f4fa;color:#0b6587;border-radius:999px;padding:.1rem .7rem;font-size:.8rem}
+.fig.anim{position:relative;cursor:pointer}
+.fig.anim .playb{position:absolute;right:.5rem;top:.5rem;background:var(--brass);color:#172033;border:0;border-radius:999px;padding:.35rem .85rem;font:500 .85rem 'IBM Plex Sans',sans-serif;box-shadow:0 2px 6px rgba(13,27,46,.25)}
+.fig.anim .playb:hover{background:#ffc07a}
+.actl{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.45rem;cursor:default}
+.actl button{background:#fff;border:1px solid var(--line);border-radius:4px;padding:.3rem .7rem;font-size:.88rem;color:var(--ink)}
+.actl button:hover{border-color:var(--cobalt);color:var(--cobalt)}
+.abar{flex:1 1 5rem;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.abar i{display:block;height:100%;width:0;background:var(--cobalt)}
+.astep{flex-basis:100%;background:#fff6ea;border-left:3px solid var(--brass);padding:.4rem .7rem;border-radius:0 4px 4px 0;font-size:.92rem;min-height:3.1em}
 .fig small{display:block;color:var(--steel);font-size:.82rem;margin-top:.4rem}
 .dg{width:100%;height:auto;background:#f6f8f9;border:1px solid var(--line);border-radius:4px}
 .dg .o{fill:none;stroke:#14222e;stroke-width:1.5;stroke-linejoin:round}
@@ -1268,6 +1276,268 @@ const ivPage=()=>page('Interview','Questions with model answers for mechanical, 
  '<p class="note" style="margin-top:1.2rem">Model answers are a starting point. Say them in your own words and back them with your own examples. Never claim a skill or experience you do not have.</p>');
 
 /* ================= Slides ================= */
+/* ================= Machine concept animations (tap an image to play) ================= */
+const MANIM=(()=>{
+  const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},sg=(t,a,b)=>ez((t-a)/(b-a));
+  const fr=x=>x-Math.floor(x),n=v=>+v.toFixed(2),TAU=Math.PI*2;
+  const Rk=(k,x,y,w,h,c)=>`<rect data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" class="o ${c}"/>`;
+  const Pk=(k,d,c='o',st='')=>`<path data-k="${k}" d="${d}" class="${c}"${st?` style="${st}"`:''}/>`;
+  const Ck=(k,cx,cy,r,c)=>`<circle data-k="${k}" cx="${cx}" cy="${cy}" r="${r}" class="o ${c}"/>`;
+  const G=(k,b)=>`<g data-k="${k}">${b}</g>`;
+  const LF=(k,x,y,tx,ty,t)=>`<path data-k="${k}L" d="M${x} ${y}L${tx} ${ty}" class="ld"/><circle data-k="${k}D" cx="${x}" cy="${y}" r="2.5" class="dot"/><text x="${tx+(tx<x?-3:3)}" y="${ty+4}" text-anchor="${tx<x?'end':'start'}" class="lbt">${t}</text>`;
+  const TG=(k,t,a='start')=>`<text data-k="${k}" text-anchor="${a}" class="lbt">${t}</text>`;
+  const mvT=(K,k,x,y,a)=>{const e=K[k];e.setAttribute('x',n(cl(x,6,414)));e.setAttribute('y',n(y));if(a)e.setAttribute('text-anchor',a)};
+  const mvL=(K,k,x,y,tx,ty)=>{K[k+'L'].setAttribute('d',`M${n(x)} ${n(y)}L${tx} ${ty}`);K[k+'D'].setAttribute('cx',n(x));K[k+'D'].setAttribute('cy',n(y))};
+  const at=(e,o)=>{for(const k in o)e.setAttribute(k,typeof o[k]==='number'?n(o[k]):o[k])};
+  const tr=(e,x,y)=>e.setAttribute('transform',`translate(${n(x)} ${n(y)})`);
+  const rot=(e,a,cx,cy)=>e.setAttribute('transform',`rotate(${n(a)} ${cx} ${cy})`);
+  const op=(e,v)=>e.setAttribute('opacity',n(cl(v)));
+  const dots=(p,m,c)=>Array.from({length:m},(_,i)=>`<circle data-k="${p}${i}" cx="-20" cy="-20" r="2" style="fill:${c}" opacity="0"/>`).join('');
+  /* angle of a spindle that spins up over 1 s, runs, and slows over 1 s at the end */
+  const spin=(t,w,t1,t2)=>t<1?.5*w*t*t:t<t1?.5*w+w*(t-1):t<t2?.5*w+w*(t1-1)+w*(t-t1)-.5*w*(t-t1)*(t-t1)/(t2-t1):.5*w+w*(t1-1)+.5*w*(t2-t1);
+  const chips=(K,p,m,on,t,x,y,dir=1)=>{for(let i=0;i<m;i++){const q=fr(t*2.4+i/m),s=1+(i%3)*.35;at(K[p+i],{cx:x+dir*q*16*s,cy:y-q*20*s+q*q*34});op(K[p+i],on?1-q:0)}};
+
+  const M={};
+
+  /* ---------- Lathe ---------- */
+  M.lathe={dur:13,steps:[[0,'The motor turns the spindle. The chuck grips the bar and spins it.'],[1.3,'The cross slide moves the tool in to set the depth of cut.'],[2.5,'The lead screw drives the carriage along the bed. Behind the tool the bar is now a smaller diameter.'],[9,'The tool backs out and the carriage returns to the start.'],[12,'The spindle stops, ready for the next bar.']],
+  build:()=>svg('Centre lathe working: the bar spins and the tool feeds along it',
+    R(40,192,30,28,'st')+R(350,192,28,28,'st')+R(30,176,360,16,'dk')+R(90,196,250,5,'br')+Pk('ls','M90 198.5H340','','stroke:#6d4f17;stroke-width:5;stroke-dasharray:2 5;fill:none')+
+    R(30,94,88,82,'st')+R(118,110,18,54,'dk')+Rk('j0',136,106,10,12,'dk')+Rk('j1',136,156,10,12,'dk')+Rk('j2',136,130,10,12,'dk')+
+    G('car',R(186,150,60,26,'st')+R(196,138,44,12,'dk')+R(208,108,26,30,'dk'))+
+    Rk('wf',146,124,110,30,'br')+Rk('wc',256,128,0,22,'br')+Pk('m0','','o thin')+Pk('m1','','o thin')+
+    R(300,112,62,64,'st')+R(262,128,40,12,'st')+P('256,139 264,133 264,145','dk')+
+    G('tool',R(206,112,6,10,'dk')+P('209,113 209,123 200,128','hot'))+
+    dots('c',6,'#c8501e')+RA(127,139,34,200,245)+
+    L(70,100,73,50,'Headstock (spindle, gearbox)')+L(127,115,153,82,'Chuck')+L(165,128,203,64,'Workpiece')+LF('tp',234,118,265,90,'Tool post and tool')+L(330,112,343,74,'Tailstock')+LF('ca',240,170,273,214,'Carriage')+L(95,199,103,226,'Lead screw')),
+  frame(t,K){
+    const th=spin(t,TAU*1.1,12,13);
+    for(let k=0;k<3;k++){const a=th+k*TAU/3;at(K['j'+k],{y:139-27*Math.cos(a)-6});op(K['j'+k],Math.sin(a)>0?1:.35)}
+    const dx=t<2.5?50:t<9?50-85*sg(t,2.5,9):t<10?-35:-35+85*sg(t,10,12);
+    const dy=t<9?-8+8*sg(t,1.3,2.4):-8*sg(t,9,9.8);
+    const cutX=t<2.4?256:200+(t<9?Math.min(50,dx):-35);
+    at(K.wf,{width:cutX-146});at(K.wc,{x:cutX,width:256-cutX});
+    for(let k=0;k<2;k++){const a=th*1+k*Math.PI,y=139-13*Math.cos(a);K['m'+k].setAttribute('d',Math.sin(a)>0?`M147 ${n(y)}H${Math.abs(y-139)>10.5?n(cutX):255}`:'')}
+    tr(K.car,dx,0);tr(K.tool,dx,dy);
+    K.ls.setAttribute('stroke-dashoffset',n(dx*.7));
+    chips(K,'c',6,t>2.4&&t<9,t,200+dx,127,1);
+    mvL(K,'tp',234+dx,118+dy,265,90);mvL(K,'ca',240+dx,170,273,214);
+  }};
+
+  /* ---------- Vertical milling machine ---------- */
+  M.mill={dur:12,steps:[[0,'The motor turns the spindle and the end mill.'],[1,'The table moves the work under the cutter (X axis).'],[2.4,'The head lowers the turning cutter into the work to set the depth (Z axis).'],[3.6,'The table feeds the work past the cutter. The flutes cut chips and leave a slot.'],[9,'The cutter lifts clear and the table returns.'],[11.5,'The spindle stops.']],
+  build:()=>{const id='mc'+Math.random().toString(36).slice(2,8);return svg('Vertical milling machine working: the cutter turns and the table feeds the work',
+    R(30,208,270,12,'dk')+R(40,32,44,176,'st')+R(40,32,176,40,'st')+R(128,8,56,24,'dk')+R(84,186,70,22,'st')+R(92,172,196,14,'dk')+
+    G('tb',R(108,154,180,18,'st')+R(150,138,90,16,'sky')+Rk('sl',155,138,10,0,'air'))+
+    R(168,72,16,36,'dk')+
+    G('q',`<clipPath id="${id}"><rect x="171" y="108" width="10" height="32"/></clipPath>`+R(171,108,10,32,'br')+`<path data-k="fl" d="" class="o" clip-path="url(#${id})"/>`)+
+    dots('c',6,'#c8501e')+
+    L(84,110,113,110,'Column')+L(184,18,233,18,'Motor')+L(205,52,253,50,'Head and spindle drive')+L(176,90,253,90,'Spindle')+LF('em',181,125,253,122,'End mill')+LF('wk',238,146,303,140,'Workpiece')+LF('tt',280,163,303,182,'Table: X and Y feed')+L(250,214,303,218,'Base'))},
+  frame(t,K){
+    const th=spin(t,TAU*1.6,11.5,12),ph=fr(th/TAU)*12;
+    let d='';for(let y=112;y<=144;y+=8)for(const s of[-12,0,12])d+=`M${n(171+ph+s-6)} ${y}l7 -5`;K.fl.setAttribute('d',d);
+    const dx=t<1?40:t<2.4?40-24*sg(t,1,2.4):t<3.6?16:t<9?16-70*sg(t,3.6,9):t<10?-54:-54+94*sg(t,10,11.5);
+    const dz=t<2.4?-10:t<9?-10+14*sg(t,2.4,3.6):4-14*sg(t,9,10);
+    tr(K.tb,dx,0);tr(K.q,0,dz);
+    const cut=t>=2.4;at(K.sl,{x:155,width:cut?Math.max(10,(t<9?181-dx:235)-155):0,height:cut?(t<9?cl(dz+2,0,6):6):0});
+    chips(K,'c',6,t>3.2&&t<9,t,181,140+Math.min(dz,4)-2,1);
+    mvL(K,'em',181,125+dz,253,122);mvL(K,'wk',238+dx,146,303,140);mvL(K,'tt',280+dx,163,303,182);
+  }};
+
+  /* ---------- Hydraulic press ---------- */
+  M.press={dur:11,steps:[[0,'The pump starts and pushes oil along the pipe to the top of the cylinder.'],[1,'Oil fills the cylinder above the piston and drives the ram and platen down.'],[4,'The platen meets the part. Pressure rises and the force F = p × A squeezes it into the die.'],[5.8,'The relief valve caps the pressure while the press holds.'],[6.8,'The valve reverses the flow, oil goes back to the tank and the ram returns.'],[10,'The pressed part is taken out.']],
+  build:()=>svg('Hydraulic press working: oil pressure drives the ram down onto the part',
+    R(70,204,280,12,'dk')+R(86,52,16,152,'st')+R(318,52,16,152,'st')+R(70,30,280,22,'dk')+
+    R(185,52,50,48,'st')+R(188,55,44,42,'air')+`<rect data-k="oil" x="188" y="55" width="44" height="3" style="fill:#7fb2ff"/>`+Rk('pi',188,58,44,6,'dk')+Rk('ram',200,64,20,74,'st')+Rk('pl',150,138,120,16,'st')+
+    R(110,196,200,8,'dk')+Rk('wk',170,184,80,12,'hot')+
+    G('fa',A(165,112,165,134)+A(255,112,255,134))+
+    `<path d="M382 150V64H236" class="ld" style="stroke-width:3"/>`+Pk('fw','M382 150V64H236','','stroke:#4f86ff;stroke-width:3;stroke-dasharray:6 8;fill:none')+
+    R(355,150,55,52,'dk')+C(382,170,9,'st')+Pk('pr','M382 170V162','o')+
+    Ln(382,100,387,100)+`<circle cx="398" cy="100" r="11" class="o wh"/>`+Pk('gn','M398 100L398 91','nd')+T2(398,84,'Gauge','middle',9,600)+
+    T2(382,216,'Pump and tank','middle',10,600)+
+    L(100,34,113,18,'Crosshead')+L(94,90,133,94,'Column')+L(235,78,273,82,'Cylinder')+LF('rm',220,118,273,118,'Ram')+LF('pt',240,150,250,172,'Platen')+L(180,190,130,222,'Workpiece and die')),
+  frame(t,K){
+    const d=t<1?0:t<4?30*sg(t,1,4):t<5.8?30+4*sg(t,4,5.8):t<7.3?34:34-34*sg(t,7.3,10);
+    const p=t<1?.1*sg(t,0,1):t<4?.15:t<5.8?.15+.85*sg(t,4,5.8):t<6.8?1:t<7.3?1-.85*sg(t,6.8,7.3):t<10?.15:.15-.15*sg(t,10,10.6);
+    at(K.oil,{height:3+d});at(K.pi,{y:58+d});at(K.ram,{y:64+d});at(K.pl,{y:138+d});
+    const h=12-(t<4?0:4*sg(t,4,5.8)),w=80*12/h;at(K.wk,{x:210-w/2,y:196-h,width:w,height:h});
+    tr(K.fa,0,d);op(K.fa,(p-.2)/.6);
+    const flow=t<6.8?sg(t,0,1)*(t<5.8?1:.2):t<10?-1:0;
+    K.fw.setAttribute('stroke-dashoffset',n(-(t<6.8?t*28:6.8*28-(t-6.8)*28)));op(K.fw,Math.abs(flow)>.05?1:.25);
+    rot(K.pr,t*400*(t<10.5?1:0),382,170);
+    const ga=(-120+240*p)*Math.PI/180;K.gn.setAttribute('d',`M398 100L${n(398+9*Math.sin(ga))} ${n(100-9*Math.cos(ga))}`);
+    mvL(K,'rm',220,118+d,273,118);mvL(K,'pt',240,150+d,250,172);
+  }};
+
+  /* ---------- Centrifugal pump ---------- */
+  const HL=['M190 132A20 20 0 1 1 150 132A20 20 0 1 1 190 132','M218 132A48 48 0 1 1 122 132A48 48 0 1 1 218 132','M238 132A68 68 0 1 1 102 132A68 68 0 1 1 238 132','M231 4H275V132H231Z'];
+  M.pump={dur:8,steps:[[0,'The motor turns the impeller. Liquid enters at the centre, called the eye.'],[2,'The curved vanes throw the liquid outwards at high speed.'],[4,'The volute casing widens. The liquid slows down and its pressure rises.'],[6,'The liquid leaves through the discharge pipe under pressure.']],
+  build:()=>svg('Centrifugal pump working: the impeller throws liquid out to the discharge',
+    C(170,132,66,'st')+R(236,46,34,86,'st')+R(232,38,42,8,'dk')+
+    G('imp',C(170,132,46,'br')+Array.from({length:6},(_,k)=>{const a=k*60,p=(r,d)=>[(170+r*Math.cos((a+d)*Math.PI/180)).toFixed(1),(132+r*Math.sin((a+d)*Math.PI/180)).toFixed(1)],[x1,y1]=p(18,0),[x2,y2]=p(32,22),[x3,y3]=p(45,44);return `<path d="M${x1} ${y1}Q${x2} ${y2} ${x3} ${y3}" class="o"/>`}).join('')+C(170,132,18,'air')+C(170,132,5,'dk')+Ln(170,132,170,120))+
+    RA(170,132,56,175,105)+A(253,34,253,10)+dots('p',18,'#4f86ff')+
+    Pk('hl',HL[0],'','fill:none;stroke:#f08a3c;stroke-width:2.5;stroke-dasharray:6 4')+
+    L(130,180,90,212,'Volute casing')+L(195,165,265,194,'Impeller with vanes')+L(176,128,303,154,'Suction eye (inlet)')+L(270,70,313,74,'Discharge pipe')),
+  frame(t,K,st){
+    rot(K.imp,-t*270,170,132);
+    const col=['#9ec3ff','#4f86ff','#2a63d4','#163f99'];
+    for(let i=0;i<18;i++){const u=fr(t/4+i/18),a0=(i*137.5)%360;let x,y,c;
+      if(u<.35){const q=u/.35,r=12+34*q,a=(a0-80*q)*Math.PI/180;x=170+r*Math.cos(a);y=132+r*Math.sin(a);c=q<.4?0:1}
+      else if(u<.8){const a1=a0-80,aT=360*Math.floor((a1-20)/360),q=(u-.35)/.45,a=(a1-(a1-aT)*q)*Math.PI/180,r=49+9*q;x=170+r*Math.cos(a);y=132+r*Math.sin(a);c=2}
+      else{const q=(u-.8)/.2;if(q<.25){x=228+25*q/.25;y=132-14*q/.25}else{x=253;y=118-106*(q-.25)/.75}c=3}
+      at(K['p'+i],{cx:x,cy:y,r:2.6});K['p'+i].style.fill=col[c];op(K['p'+i],Math.min(u/.06,y<24?(y-10)/14:1))}
+    K.hl.setAttribute('d',HL[Math.min(3,Math.floor(t/2))]);
+  }};
+
+  /* ---------- Belt conveyor ---------- */
+  const BELT='M70 84H350A26 26 0 0 1 350 136H70A26 26 0 0 1 70 84Z',CV=8*(TAU/3)*26/12,BX=[[34,24],[26,18],[34,28]];
+  const HC=['M381 110A31 31 0 1 1 319 110A31 31 0 1 1 381 110','M64 78H356V90H64Z','M101 110A31 31 0 1 1 39 110A31 31 0 1 1 101 110M96 84H344V96H96Z','M366 40H418V110H366Z'];
+  M.conveyor={dur:12,steps:[[0,'The motor and gearbox turn the drive pulley at the head end.'],[3,'Friction between the drive pulley and the belt pulls the belt. The top side carries the loads.'],[6,'Idler rollers hold up the belt and the tail pulley keeps it tight.'],[9,'At the head end the loads drop off onto the next station.']],
+  build:()=>svg('Belt conveyor working: the drive pulley pulls the belt and the loads ride along',
+    R(30,208,360,6,'dk')+R(140,138,8,70,'dk')+R(300,138,8,70,'dk')+
+    `<path d="${BELT}" class="o" style="stroke-width:5;fill:#eef2f4"/>`+Pk('bd',BELT,'',`fill:none;stroke:#9fb3c2;stroke-width:2.5;stroke-dasharray:12 ${n(CV*12/18-12)}`)+
+    C(70,110,23,'st')+Pk('s1','','o')+C(70,110,5,'dk')+C(350,110,23,'st')+Pk('s2','','o')+C(350,110,5,'dk')+
+    [110,170,230,290].map(x=>C(x,90,4,'dk')).join('')+[130,220,300].map(x=>C(x,130,4,'dk')).join('')+
+    BX.map(([w,h],i)=>Rk('b'+i,0,0,w,h,'br')).join('')+
+    R(380,98,30,34,'dk')+Ln(373,115,380,115)+C(395,115,8,'st')+Pk('mm','','o')+T2(215,198,'Belt moves →','middle',11,600)+
+    Pk('hl',HC[0],'','fill:none;stroke:#f08a3c;stroke-width:2.5;stroke-dasharray:6 4')+
+    L(350,90,330,24,'Drive pulley')+L(70,125,73,184,'Tail pulley')+L(200,136,203,174,'Belt (return side)')+LF('lo',147,60,153,28,'Load')+L(395,132,385,170,'Motor')),
+  frame(t,K){
+    K.bd.setAttribute('stroke-dashoffset',n(-CV*t));
+    const a=CV*t/26,sp=(cx,cy,r)=>[0,1,2].map(k=>{const b=a+k*TAU/3;return `M${cx} ${cy}L${n(cx+r*Math.cos(b))} ${n(cy+r*Math.sin(b))}`}).join('');
+    K.s1.setAttribute('d',sp(70,110,20));K.s2.setAttribute('d',sp(350,110,20));K.mm.setAttribute('d',sp(395,115,7).split('M').slice(0,2).join('M'));
+    let best=null;BX.forEach(([w,h],i)=>{const s=(t+i*4)%12,e=K['b'+i];let x,y,o=1,r=0;
+      if(s<8.26){x=60+CV*s;y=84-30*(1-ez(s/.5));o=s/.3}
+      else{const q=Math.min(.6,s-8.26);x=360+CV*q;y=84+300*q*q;r=q*90;o=1-q/.6}
+      at(e,{x:x-w/2,y:y-h});e.setAttribute('transform',`rotate(${n(r)} ${n(x)} ${n(y-h/2)})`);op(e,o);
+      if(s>.5&&s<8.26&&(!best||Math.abs(x-200)<Math.abs(best[0]-200)))best=[x,y-h]});
+    if(best)mvL(K,'lo',best[0],best[1],153,28);
+    K.hl.setAttribute('d',HC[Math.min(3,Math.floor(t/3))]);
+  }};
+
+  /* ---------- Overhead crane ---------- */
+  M.crane={dur:20,steps:[[0,'The hoist winds the wire rope and lifts the load.'],[3,'The trolley runs across the bridge girder (cross travel).'],[6.5,'The whole bridge runs along the runway rails, away from you (long travel). The top view shows it.'],[10,'The hoist lowers the load at its new place and the sling is released.'],[13,'The empty hook goes back, ready for the next load.']],
+  build:()=>svg('Overhead crane working: hoist, trolley and bridge motions',
+    R(10,214,400,6,'dk')+R(26,62,16,152,'st')+R(378,62,16,152,'st')+R(14,54,40,10,'dk')+R(366,54,40,10,'dk')+R(20,64,380,16,'st')+
+    G('ld',R(160,162,84,46,'hot')+T2(202,190,'Load','middle',12,600))+G('ln',R(160,162,84,46,'hot')+T2(202,190,'Load','middle',12,600))+
+    G('tr',R(170,48,60,16,'br')+C(182,68,4,'dk')+C(218,68,4,'dk')+R(188,34,28,14,'dk'))+
+    Pk('rp','M202 64V138','','stroke:#14222e;stroke-width:2;fill:none')+Rk('hb',190,138,24,14,'dk')+Pk('sl','M202 152V162','o')+
+    `<rect x="352" y="0" width="62" height="42" class="o wh"/>`+T2(383,9,'Top view','middle',8,600)+Ln(358,12,358,40)+Ln(408,12,408,40)+
+    Rk('mb',358,34,50,4,'st')+Ck('ml',383,36,3,'hot')+Ck('mt',383,36,2.2,'dk')+
+    L(90,72,100,104,'Bridge girder')+TG('tt','Trolley and hoist','middle')+TG('wr','Wire rope')+TG('hk','Hook block')+L(34,150,63,189,'Runway column')),
+  frame(t,K){
+    const h=t<.5?0:t<3?40*sg(t,.5,3):t<10?40:t<12.5?40-40*sg(t,10,12.5):t<13?0:t<14.5?40*sg(t,13,14.5):t<18?40:40-40*sg(t,18,19.5);
+    const dx=t<3?0:t<6.5?110*sg(t,3,6.5):t<14.5?110:110-110*sg(t,14.5,18);
+    const b=t<6.5?0:t<10?sg(t,6.5,10):t<14.5?1:1-sg(t,14.5,18);
+    const hooked=t<12.6;
+    tr(K.tr,dx,0);K.rp.setAttribute('d',`M${n(202+dx)} 64V${n(138-h)}`);at(K.hb,{x:190+dx,y:138-h});
+    K.sl.setAttribute('d',hooked?`M${n(202+dx)} ${n(152-h)}V${n(162-h)}`:'');
+    tr(K.ld,hooked?dx:110,hooked?-h:0);op(K.ld,t<19.5?1:1-sg(t,19.5,20));
+    tr(K.ln,0,0);op(K.ln,t<19.5?0:sg(t,19.5,20));
+    const by=34-22*b,mx=v=>358+50*((202+v-34)/352);
+    at(K.mb,{y:by});at(K.mt,{cx:mx(dx),cy:by+2});
+    if(hooked)at(K.ml,{cx:mx(dx),cy:by+2});op(K.ml,t<19.5?1:1-sg(t,19.5,20));
+    mvT(K,'tt',Math.min(300,200+dx),26);mvT(K,'wr',207+dx,94);dx>60?mvT(K,'hk',185+dx,149-h,'end'):mvT(K,'hk',219+dx,149-h,'start');
+  }};
+
+  /* ---------- Robot arm ---------- */
+  const RK=[[0,193,100,0,0],[1.6,200,140,0,0],[2.3,200,170,0,0],[2.9,200,170,1,0],[3.8,190,110,1,0],[4.6,118,92,1,0],[7,118,92,1,180],[7.9,87,140,1,180],[8.6,87,170,1,180],[9.2,87,170,0,180],[10.1,118,100,0,180],[12.5,118,100,0,0],[13.6,193,100,0,0],[15,193,100,0,0]];
+  const L1=95,L2=102,SX=125,SY=150;
+  const pose=t=>{let i=0;while(i<RK.length-2&&t>=RK[i+1][0])i++;const a=RK[i],b=RK[i+1],q=ez((t-a[0])/(b[0]-a[0]));return a.map((v,j)=>j?v+(b[j]-v)*q:t)};
+  const ik=(r,y)=>{const dy=y-SY,d=Math.min(Math.hypot(r,dy),L1+L2-.5),a=Math.atan2(dy,r),c=Math.acos(cl((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));return [L1*Math.cos(a-c),SY+L1*Math.sin(a-c)]};
+  M.robot={dur:15,steps:[[0,'The shoulder (axis 2) and elbow (axis 3) swing the gripper over the part.'],[1.6,'The arm lowers and the gripper closes on the part.'],[2.9,'The arm lifts and folds in. The wrist (axis 5) keeps the gripper level.'],[4.6,'The base (axis 1) turns 180°. In this side view the arm swings toward you and out the other side.'],[7,'The arm reaches down and the gripper opens to place the part.'],[9.2,'The arm folds, the base turns back and the robot returns home for the next part.']],
+  build:()=>{const bar=(k,w,c)=>Pk(k+'1','','',`stroke:#14222e;stroke-width:${w+3};stroke-linecap:round;fill:none`)+Pk(k+'2','','',`stroke:${c};stroke-width:${w};stroke-linecap:round;fill:none`);
+    return svg('Robot arm working: pick a part, turn the base and place it',
+    R(60,198,140,12,'dk')+R(310,176,30,34,'st')+R(23,176,30,34,'st')+R(105,160,40,38,'st')+Pk('tm','','o thin')+
+    `<path d="M72 192Q125 216 178 192" class="ar"/>`+
+    Rk('pt',318,164,14,12,'hot')+Rk('pn',318,164,14,12,'hot')+
+    bar('ua',14,'#9fb3c2')+bar('fa',12,'#9fb3c2')+C(125,150,13,'br')+Ck('je',190,80,12,'br')+
+    Pk('gh','','o dk')+Pk('g1','','',`stroke:#4a5d6c;stroke-width:5;fill:none`)+Pk('g2','','',`stroke:#4a5d6c;stroke-width:5;fill:none`)+Ck('jw',290,100,9,'br')+
+    L(160,206,203,222,'Base turns (axis 1)')+L(118,144,70,124,'Shoulder')+TG('ua','Upper arm')+TG('el','Elbow','middle')+TG('fo','Forearm','middle')+TG('wr','Wrist (axes 4 to 6)','middle')+TG('gr','Gripper','middle'))},
+  frame(t,K){
+    const [,rc,y,g,ph]=pose(t),s=Math.cos(ph*Math.PI/180),X=r=>SX+r*s;
+    const [er,ey]=ik(rc-28,y),ex=X(er),wx=X(rc-28),wy=y;
+    const ln=(k,x1,y1,x2,y2)=>{const d=`M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`;K[k+'1'].setAttribute('d',d);K[k+'2'].setAttribute('d',d)};
+    ln('ua',SX,SY,ex,ey);ln('fa',ex,ey,wx,wy);at(K.je,{cx:ex,cy:ey});at(K.jw,{cx:wx,cy:wy});
+    K.gh.setAttribute('d',`M${n(wx)} ${n(wy-10)}H${n(wx+10*s)}V${n(wy+10)}H${n(wx)}Z`);
+    const gap=12+12*(1-g);
+    K.g1.setAttribute('d',`M${n(wx+10*s)} ${n(wy-gap/2-2.5)}H${n(wx+40*s)}`);K.g2.setAttribute('d',`M${n(wx+10*s)} ${n(wy+gap/2+2.5)}H${n(wx+40*s)}`);
+    const held=t>=2.9&&t<9.2,px=t<2.9?325:held?wx+28*s:38,py=t<2.9?170:held?wy:170;
+    at(K.pt,{x:px-7,y:py-6});op(K.pt,t<13?1:1-sg(t,13,14));op(K.pn,t<13?0:sg(t,13,14));
+    const tm=125+17*Math.sin(ph*Math.PI/180);K.tm.setAttribute('d',`M${n(tm)} 162V196`);
+    const ux=(SX+ex)/2,uy=(SY+ey)/2,sd=ex>=SX?-1:1;mvT(K,'ua',ux+sd*12,uy+4,sd<0?'end':'start');
+    mvT(K,'el',ex,ey-17);mvT(K,'fo',(ex+wx)/2,Math.min(ey,wy)-12);mvT(K,'wr',wx-14*s,wy+20,s>0?'end':'start');mvT(K,'gr',wx+28*s,wy-gap/2-11);
+    const tv=t<3.8?1:t<4.1?1-sg(t,3.8,4.1):t<12.6?0:sg(t,12.6,12.9);['ua','el','fo','wr','gr'].forEach(k=>op(K[k],tv));
+  }};
+
+  /* ---------- Four-stroke engine ---------- */
+  const ER=30,EL=60.7;
+  M.engine={dur:8,steps:[[0,'Intake: the piston moves down with the intake valve open. Air and fuel are drawn in.'],[2,'Compression: both valves are closed and the piston moves up, squeezing the mixture.'],[4,'Power: the spark ignites the mixture and the hot gas pushes the piston down.'],[6,'Exhaust: the exhaust valve opens and the piston pushes the burnt gas out. The crank has turned twice.']],
+  build:()=>svg('Four-stroke engine working through intake, compression, power and exhaust',
+    C(180,196,32,'st')+C(180,196,6,'dk')+RA(180,196,42,200,250)+
+    R(138,36,84,110,'st')+R(148,44,64,102,'air')+`<rect data-k="gas" x="148" y="44" width="64" height="44" style="fill:#9ec3ff"/>`+
+    R(138,22,84,22,'dk')+R(176,4,8,20,'st')+Pk('spk','M180 44l-6 8l5 -1l-3 8l8 -10l-5 1l4 -6Z','','fill:#ffd54a;stroke:#c8501e;stroke-width:1')+
+    Pk('iv','','',`stroke:#4a5d6c;stroke-width:4;fill:none`)+Pk('ev','','',`stroke:#4a5d6c;stroke-width:4;fill:none`)+
+    G('ia',A(140,6,156,22))+G('ea',A(204,22,220,6))+
+    G('pis',R(150,88,60,34,'dk')+Ln(150,95,210,95,'thin')+Ln(150,100,210,100,'thin'))+
+    Pk('rod1','','',`stroke:#14222e;stroke-width:11;stroke-linecap:round;fill:none`)+Pk('rod2','','',`stroke:#9fb3c2;stroke-width:8;stroke-linecap:round;fill:none`)+
+    Pk('crk','','',`stroke:#14222e;stroke-width:5;fill:none`)+Ck('cp',174.8,166.5,7,'br')+Ck('wp',180,106,4,'br')+
+    T2(14,60,'Four strokes','start',11,600)+[['1 Intake',80],['2 Compression',96],['3 Power',112],['4 Exhaust',128]].map(([s,y],i)=>`<text data-k="s${i}" x="14" y="${y}" text-anchor="start">${s}</text>`).join('')+
+    L(184,12,243,14,'Spark plug')+L(202,52,243,44,'Intake and exhaust valves')+L(212,70,243,72,'Combustion chamber')+LF('pw',208,108,243,104,'Piston with rings')+LF('cr',178,140,243,170,'Connecting rod')+L(205,200,243,205,'Crankshaft and web')),
+  frame(t,K){
+    const deg=720*t/8,th=deg*Math.PI/180,px=180+ER*Math.sin(th),py=196-ER*Math.cos(th);
+    const wy=196-(ER*Math.cos(th)+Math.sqrt(EL*EL-ER*ER*Math.sin(th)**2)),top=wy-18,dy=top-88;
+    tr(K.pis,0,dy);at(K.cp,{cx:px,cy:py});at(K.wp,{cy:wy});
+    const rd=`M${n(px)} ${n(py)}L180 ${n(wy)}`;K.rod1.setAttribute('d',rd);K.rod2.setAttribute('d',rd);K.crk.setAttribute('d',`M180 196L${n(px)} ${n(py)}`);
+    const li=deg<180?9*Math.sin(th):0,le=deg>=540?9*Math.sin((deg-540)*Math.PI/180):0;
+    K.iv.setAttribute('d',`M160 24V${n(44+li)}M152 ${n(45.5+li)}H168`);K.ev.setAttribute('d',`M200 24V${n(44+le)}M192 ${n(45.5+le)}H208`);
+    op(K.ia,li/5);op(K.ea,le/5);
+    let c='#9ec3ff',o;
+    if(deg<180)o=.25+.25*deg/180;else if(deg<360){c='#5d8fe8';o=.5+.35*(deg-180)/180}
+    else if(deg<540){const q=(deg-360)/180;c=q<.08?'#ffe27a':q<.5?'#f08a3c':'#c79a6a';o=.95-.35*q}
+    else{c='#9aa5ad';o=.6-.5*(deg-540)/180}
+    K.gas.style.fill=c;op(K.gas,o);at(K.gas,{height:Math.max(0,top-44)});
+    op(K.spk,deg>=352&&deg<378?1:0);
+    const sI=Math.min(3,Math.floor(deg/180));for(let i=0;i<4;i++){K['s'+i].style.fill=i===sI?'#c8501e':'#14222e';K['s'+i].style.fontWeight=i===sI?'700':'400'}
+    mvL(K,'pw',208,108+dy,243,104);mvL(K,'cr',(px+180)/2,(py+wy)/2,243,170);
+  }};
+  return M;
+})();
+
+const mkA=(m,p)=>mk(m,p).replace('<div class="fig">',`<div class="fig anim" data-anim="${m.id}"><button type="button" class="playb" aria-label="Play the ${m.t} working animation">&#9654; See it work</button>`);
+
+(()=>{
+  const ST=new Map(),io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(en=>{const s=ST.get(en.target);if(s){s.vis=en.isIntersecting;if(s.vis&&!s.paused)resume(en.target)}})):null;
+  function draw(s){const {A,K,t}=s;A.frame(t,K);let i=0;A.steps.forEach((x,j)=>{if(t>=x[0])i=j});if(i!==s.step){s.step=i;s.stepEl.textContent=`${i+1}. ${A.steps[i][1]}`}s.bar.style.width=(100*t/A.dur).toFixed(1)+'%'}
+  function tick(f,now){
+    const s=ST.get(f);if(!s)return;
+    if(!f.isConnected){ST.delete(f);if(io)io.unobserve(f);return}
+    if(s.paused||!s.vis){s.raf=0;s.last=0;return}
+    const dt=s.last?Math.min(.1,(now-s.last)/1000):0;s.last=now;s.t=(s.t+dt)%s.A.dur;draw(s);
+    s.raf=requestAnimationFrame(n=>tick(f,n));
+  }
+  function resume(f){const s=ST.get(f);if(s&&!s.raf&&!s.paused){s.last=0;s.raf=requestAnimationFrame(n=>tick(f,n))}}
+  function start(f){
+    const A=MANIM[f.dataset.anim];if(!A)return;
+    const html=f.innerHTML,cap=f.querySelector('small');
+    f.innerHTML=A.build()+`<div class="actl"><button type="button" data-act="pause">&#10074;&#10074; Pause</button><button type="button" data-act="replay">&#8634; Replay</button><button type="button" data-act="stop">&#9632; Stop</button><span class="abar"><i></i></span><p class="astep" aria-live="polite"></p></div>`+(cap?cap.outerHTML:'');
+    f.classList.add('playing');
+    const K={};f.querySelectorAll('[data-k]').forEach(e=>K[e.dataset.k]=e);
+    const s={A,K,html,t:0,last:0,paused:false,step:-1,vis:true,raf:0,bar:f.querySelector('.abar i'),stepEl:f.querySelector('.astep'),pb:f.querySelector('[data-act=pause]')};
+    ST.set(f,s);draw(s);if(io)io.observe(f);resume(f);
+  }
+  function stop(f){const s=ST.get(f);if(!s)return;if(s.raf)cancelAnimationFrame(s.raf);ST.delete(f);if(io)io.unobserve(f);f.classList.remove('playing');f.innerHTML=s.html;const b=f.querySelector('.playb');if(b)b.focus()}
+  function pause(f,v){const s=ST.get(f);if(!s)return;s.paused=v;s.pb.innerHTML=v?'&#9654; Play':'&#10074;&#10074; Pause';if(!v)resume(f)}
+  $('dBody').addEventListener('click',e=>{
+    const f=e.target.closest('.fig.anim');if(!f)return;
+    if(!f.classList.contains('playing')){start(f);return}
+    const s=ST.get(f),b=e.target.closest('[data-act]');
+    if(b){const a=b.dataset.act;if(a==='stop')stop(f);else if(a==='replay'){s.t=0;draw(s);pause(f,false)}else pause(f,!s.paused);return}
+    if(e.target.closest('svg'))pause(f,!s.paused);
+  });
+  window.MANIM_TEST={ST,start,stop,pause};
+})();
+
 const SLIDES=[
 {name:'Design',desc:'Design process, machine families, machine concepts and elements.',html:()=>page('Design','How a machine idea becomes a design a shop can build: the process, the families of machines, and the parts they are made from.',
  '<h3>Design process</h3>'+wide(FIG.flowdesign(),'The seven stages of mechanical design. A failed check sends the design back to the model.')+
@@ -1276,7 +1546,7 @@ const SLIDES=[
  art('d-drawing',FIG.drawing(),'A detail drawing sheet for a flange.','Drawing','Detail drawing','The drawing is the contract between the designer and the shop. It must say everything needed to make and check the part.',[['What goes on the sheet','ul',['Views: front, top and side views, plus sections for hidden features.','Dimensions: size, location and tolerance of every feature, shown once.','Notes: material, heat treatment, surface finish and general tolerances.','Title block: part name, number, material, scale, units and revision.']],['Tips','ul',['Pick datum surfaces from how the part is made and measured.','Use a section view instead of many hidden lines.','Show the projection symbol (first angle or third angle).']]])+
  '<h3>Types of machines</h3><p class="sub">Machines fall into six families. Each family is built from the same machine elements shown further down.</p>'+wide(FIG.tree(),'Six families of machines with common examples.')+
  cards([['Prime movers','Change energy into motion: engines, turbines and electric motors.'],['Power transmission','Carry motion and torque: gears, belts, chains, clutches and brakes.'],['Machine tools','Shape metal by cutting: lathes, milling machines, drills and grinders.'],['Material handling','Move loads: cranes, hoists, conveyors and forklifts.'],['Fluid machines','Move or use fluids: pumps, compressors and hydraulic presses.'],['Forming and automation','Shape or assemble parts: presses, moulding machines and robots.']])+
- '<h3>Machine concepts</h3><p class="sub">Eight complete machines with a labelled concept image, how each works, its main parts and what to check when designing it.</p>'+jump(MACH.map(m=>['m-'+m.id,m.t]))+MACH.map(m=>mk(m,'m-')).join('')+
+ '<h3>Machine concepts</h3><p class="sub">Eight complete machines with a labelled concept image, how each works, its main parts and what to check when designing it. Tap an image to watch the machine work.</p>'+jump(MACH.map(m=>['m-'+m.id,m.t]))+MACH.map(m=>mkA(m,'m-')).join('')+
  '<h3>Machine elements and mechanisms</h3><p class="sub">The building blocks inside every machine.</p>'+jump(ELEM.map(m=>['e-'+m.id,m.t]))+ELEM.map(m=>mk(m,'e-')).join('')+
  '<h3>Design for manufacturing</h3>'+cards([['Castings','Use draft angles and keep wall thickness even. Add generous fillets at corners.'],['Machined parts','Use inside radii that match standard cutters and avoid deep, narrow pockets.'],['Sheet metal','Keep bend radius near the thickness and holes away from bend lines.'],['Tolerances','Tighten only where function needs it. Every extra decimal place adds cost.']]))},
 {name:'Manufacturing',desc:'How raw metal becomes a finished part, process by process.',html:()=>page('Manufacturing','The complete route from raw material to finished part. Each process has a labelled diagram, the steps, typical parts and key points.',
