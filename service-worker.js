@@ -1,10 +1,9 @@
 
-const CACHE_NAME = "cad-manufacturing-v2";
+const CACHE_NAME = "cad-manufacturing-v3";
 
 const APP_FILES = [
   "./",
   "./index.html",
-  "./workshop.html",
   "./workshop-logo.jpg",
   "./manifest.json",
   "./icons/icon-192.png",

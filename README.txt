@@ -1,7 +1,7 @@
-CAD & Manufacturing Mechanical Notes Hub
+CAD & Manufacturing - 3D Engineering Hub
 
-Open index.html in a browser. For hosting, upload index.html, channel-logo.svg, and the entire presentations folder to the same directory. The page works without a server for notes and calculators; presentation links require the presentations folder to be present.
+Open index.html. It starts with a 3D gear-train intro, then a 3D hub of five slides: Design, Manufacturing, Quality, Calculation and Notes. Each slide opens a full page with labelled diagrams, and the Calculation slide has six working calculators.
 
-The embedded logo is a temporary CAD-themed logo. Replace it with your official channel logo if desired. Engineering notes/calculators are educational estimates, not certified design instructions.
+Needs internet for the three.js library and Google Fonts. Keep workshop-logo.jpg, manifest.json, service-worker.js and the icons folder next to index.html. The site can be installed as an app from the browser.
 
-3D Workshop: open workshop.html (linked from the hero buttons on index.html). It has a 3D gear-train intro and five slides - Design, Manufacturing, Quality, Calculation and Notes - with diagrams and six calculators. It needs internet for the three.js library and Google Fonts. Keep workshop-logo.jpg in the same folder.
+old-notes-hub.html is the earlier notes page, kept only as a backup. It is not linked from the site.
