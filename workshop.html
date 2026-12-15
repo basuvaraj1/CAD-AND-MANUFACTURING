@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#081120">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAD &amp; Manufacturing | 3D Workshop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -992,5 +993,6 @@ const SLIDES=[
   $('enter').onclick=()=>{intro.classList.add('entering');entering=true;e0=performance.now()};
 })();
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js").catch(function(){})})}</script>
 </body>
 </html>
