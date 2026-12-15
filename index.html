@@ -1501,6 +1501,194 @@ const MANIM=(()=>{
     const sI=Math.min(3,Math.floor(deg/180));for(let i=0;i<4;i++){K['s'+i].style.fill=i===sI?'#c8501e':'#14222e';K['s'+i].style.fontWeight=i===sI?'700':'400'}
     mvL(K,'pw',208,108+dy,243,104);mvL(K,'cr',(px+180)/2,(py+wy)/2,243,170);
   }};
+
+  /* ================= Manufacturing process animations ================= */
+  const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,q)=>{q=cl(q);const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*q).toString(16).padStart(2,'0')).join('')};
+  const glow=f=>f<.3?mix('#9aa8b2','#7a4a3a',f/.3):f<.6?mix('#7a4a3a','#c8501e',(f-.3)/.3):f<.85?mix('#c8501e','#f08a3c',(f-.6)/.25):mix('#f08a3c','#ffd54a',(f-.85)/.15);
+  const fillK=(e,c)=>{e.style.fill=c};
+
+  /* ---------- Sand casting ---------- */
+  M.casting={dur:12,steps:[[0,'The ladle tilts and pours molten metal into the pouring basin.'],[1.4,'The metal runs down the sprue and along the runner into the part cavity.'],[3,'The cavity fills from the bottom up. The riser fills last.'],[6.4,'The metal cools and freezes from the mould walls inward. The riser feeds the shrinkage.'],[9,'The sand mould is broken away. The casting comes out with its sprue, runner and riser attached, ready to be cut off.']],
+  build:()=>svg('Sand casting working: pour, fill, cool and break out',
+    Rk('dr',80,115,200,50,'sand')+G('cp',R(80,70,200,45,'sand'))+
+    G('ai',P('92,40 130,40 118,60 104,60','air')+R(104,60,14,65,'air')+R(111,115,29,12,'air')+R(140,100,90,30,'air')+R(206,68,14,32,'air')+'<path d="M70 115H290" class="dash"/>')+
+    Pk('fb','','o')+Rk('fs',104,60,14,0,'hot')+Rk('fr',111,115,0,12,'hot')+Rk('fc',140,130,90,0,'hot')+Rk('fi',206,100,14,0,'hot')+
+    Pk('sm','','','stroke:#f08a3c;stroke-width:5;stroke-linecap:round;fill:none')+
+    G('la',P('52,20 90,20 86,42 56,42','dk')+R(55,20,35,5,'hot'))+
+    L(62,38,40,62,'Ladle')+L(126,44,160,30,'Pouring basin')+L(104,95,78,95,'Sprue')+L(120,121,78,135,'Runner')+
+    L(220,80,300,62,'Riser')+G('lb',L(270,92,300,92,'Cope (upper)')+L(270,150,300,150,'Drag (lower)'))+L(230,115,300,115,'Part cavity')),
+  frame(t,K){
+    const out=t<9?0:t<10?sg(t,9,10):t<11.3?1:1-sg(t,11.3,12);
+    const tilt=t<.2?0:t<1?30*sg(t,.2,1):t<6?30:t<6.8?30-30*sg(t,6,6.8):0;rot(K.la,tilt,90,22);
+    const pour=t>1&&t<6.2,lx=90;
+    K.sm.setAttribute('d',pour?`M${n(lx+2)} 26Q${n(lx+12)} 32 111 ${t<1.3?n(26+22*(t-1)/.3):48}`:'');
+    const q=(a,b)=>sg(t,a,b);
+    const fb=t<1.2?0:t<6.4?1:1,bas=t<1.2?0:q(1.2,1.5);
+    K.fb.setAttribute('d',bas>0?`M${n(104-12*bas)} ${n(60-20*bas*fb)}L${n(118+12*bas)} ${n(60-20*bas)}L118 60L104 60Z`:'');
+    at(K.fs,{height:65*q(1.3,2.1)});at(K.fr,{width:29*q(2.1,2.7)});
+    const hc=30*q(2.7,5.6),hr=32*q(5.4,6.3);at(K.fc,{y:130-hc,height:hc});at(K.fi,{y:100-hr,height:hr});
+    const tmp=t<6.4?1:1-.85*q(6.4,9.5),c=glow(tmp);['fb','fs','fr','fc','fi'].forEach(k=>{fillK(K[k],c);op(K[k],t<11.3?1:1-q(11.3,11.8))});
+    tr(K.cp,0,-40*out);op(K.cp,1-out);op(K.dr,1-out);op(K.ai,1-out);op(K.lb,1-out);
+  }};
+
+  /* ---------- Open-die forging ---------- */
+  const FB=[1.2,3.2,5.2,7.2],FH=[30,25.5,21.5,18.5,16];
+  const fH=t=>{let h=30;FB.forEach((b,i)=>{h-=(FH[i]-FH[i+1])*sg(t,b+.35,b+.45)});return h};
+  M.forging={dur:10,steps:[[0,'A billet heated to about 1200 °C sits on the lower die.'],[1.2,'The ram drives the upper die down onto the hot billet.'],[1.6,'Each blow squeezes the billet thinner and spreads it sideways. The grain flows with the new shape.'],[5.2,'The billet cools as it is worked, so it glows less. It goes back in the furnace if it gets too cold to work.'],[9,'The die lifts. The forged part is ready to trim and heat treat.']],
+  build:()=>svg('Open-die forging working: repeated blows flatten a hot billet',
+    R(110,175,180,35,'dk')+R(140,160,120,15,'st')+Pk('bl','','o hot')+R(160,0,80,14,'dk')+Rk('rm',190,14,20,86,'st')+Rk('ud',150,100,100,30,'st')+
+    dots('k',8,'#ffb347')+
+    LF('rm',200,55,300,42,'Ram')+LF('ud',240,115,300,105,'Upper die')+LF('bi',250,146,300,150,'Hot billet')+L(150,167,100,160,'Lower die')+L(120,192,90,200,'Anvil')),
+  frame(t,K){
+    const h=fH(t),w=Math.min(176,100*30/h);
+    let dy=-25,hit=-1;FB.forEach((b,i)=>{const hh=FH[i+1],c=30-hh;if(t>=b&&t<b+1.6){const u=t-b;dy=u<.4?-25+(c+25)*(u/.4)**2:u<.55?c:c-(c+25)*sg(u,.55,1.6);if(u>=.4&&u<.9)hit=u-.4}});
+    at(K.rm,{height:86+dy});at(K.ud,{y:100+dy});
+    const top=160-h,x0=200-w/2;K.bl.setAttribute('d',`M${n(x0)} ${n(top)}H${n(x0+w)}L${n(x0+w+5)} 160H${n(x0-5)}Z`);
+    fillK(K.bl,glow(1-.55*sg(t,1,9)));
+    for(let i=0;i<8;i++){const s=i<4?-1:1,v=1+(i%4)*.4;if(hit>=0){const q=hit/.5;at(K['k'+i],{cx:200+s*(w/2+5+q*30*v),cy:top+4-q*18*v+q*q*30});op(K['k'+i],1-q)}else op(K['k'+i],0)}
+    mvL(K,'rm',200,(14+100+dy)/2,300,42);mvL(K,'ud',240,115+dy,300,105);mvL(K,'bi',Math.min(x0+w,250),top+h/2,300,150);
+  }};
+
+  /* ---------- Sheet metal blanking ---------- */
+  M.sheet={dur:7,steps:[[0,'The blank holder clamps the sheet flat on the die.'],[1,'The punch comes down and shears through the sheet. The small gap between punch and die is the clearance.'],[1.8,'The cut-out piece (the blank or slug) is pushed through the die opening and drops out.'],[2.8,'The punch lifts out and the blank holder lets go.'],[4.6,'The strip moves forward one step, ready for the next hit.']],
+  build:()=>svg('Sheet metal blanking working: the punch shears a blank out of the strip',
+    Rk('sg',195,128,30,12,'st')+R(80,140,110,60,'dk')+R(230,140,110,60,'dk')+
+    G('sp',R(-100,128,570,12,'st')+R(135,128,30,12,'air')+R(75,128,30,12,'air')+R(15,128,30,12,'air')+R(-45,128,30,12,'air')+Rk('hn',195,128,30,12,'air'))+
+    G('bh',R(80,112,100,16,'br')+R(240,112,100,16,'br'))+Rk('pu',195,40,30,88,'st')+
+    A(210,12,210,38)+
+    LF('pu',210,60,300,48,'Punch')+LF('bh',120,120,85,95,'Blank holder')+L(355,134,362,162,'Sheet')+L(95,175,70,182,'Die')+L(210,190,250,218,'Die opening (clearance)')+TG('sl','Blank','end')),
+  frame(t,K){
+    const hd=t<.3?-8:t<.9?-8+8*sg(t,.3,.9):t<3.8?0:-8*sg(t,3.8,4.4);tr(K.bh,0,hd);
+    const dy=t<1?0:t<2?20*sg(t,1,2):t<2.8?20:20-20*sg(t,2.8,3.8);at(K.pu,{y:40+dy});
+    const fall=t<2?0:t<3?(t-2)**2*120:999,sy=128+Math.max(0,Math.min(dy,20))+fall;
+    at(K.sg,{y:Math.min(sy,260)});op(K.sg,t<1.05||t>3?0:1);
+    op(K.hn,t<1.6?0:1);tr(K.sp,-60*sg(t,4.6,6),0);
+    mvL(K,'pu',210,60+dy,300,48);mvL(K,'bh',120,120+hd,85,95);
+    mvT(K,'sl',190,Math.min(sy,240)+10,'end');op(K.sl,sy>205&&t<3?1:0);
+  }};
+
+  /* ---------- Turning ---------- */
+  M.turning={dur:10,steps:[[0,'The chuck grips the bar and the spindle spins it.'],[.8,'The tool feeds along the axis toward the chuck. Behind it the bar is cut to a smaller diameter.'],[7,'At the end of the cut the tool backs off and returns for the next pass.']],
+  build:()=>svg('Turning working: the bar spins while the tool feeds along it',
+    R(15,60,40,100,'dk')+R(55,70,30,80,'dk')+Rk('j0',85,80,10,14,'st')+Rk('j1',85,136,10,14,'st')+Rk('j2',85,108,10,14,'st')+
+    Rk('wb',95,85,195,60,'st')+Rk('ws',290,95,5,40,'st')+Pk('m0','','o thin')+Pk('m1','','o thin')+
+    P('295,107 320,115 295,123','dk')+R(320,95,50,40,'dk')+
+    G('tl',R(225,40,60,28,'dk')+P('232,68 260,68 238,95','br'))+dots('c',6,'#c8501e')+
+    '<path d="M115 80Q145 55 180 80" class="ar"/>'+T(148,50,'Spindle rotation')+A(262,165,192,165)+T(228,182,'Feed along the axis')+
+    L(70,72,57,40,'Chuck')+L(150,145,112,205,'Workpiece')+LF('tl',262,52,300,14,'Cutting tool')+L(350,98,352,62,'Tailstock')),
+  frame(t,K){
+    const th=t*TAU*1.4;
+    for(let k=0;k<3;k++){const a=th+k*TAU/3;at(K['j'+k],{y:115-28*Math.cos(a)-7});op(K['j'+k],Math.sin(a)>0?1:.35)}
+    const x=t<.8?292:t<7?292-87*sg(t,.8,7):t<7.6?205:t<9?205+87*sg(t,7.6,9):292;
+    const dy=t<7?0:t<7.6?-14*sg(t,7,7.6):t<9?-14:-14+14*sg(t,9,9.6);
+    const cx=t<9.6?Math.min(292,x):292;
+    at(K.wb,{width:cx-95});at(K.ws,{x:cx,width:295-cx});
+    for(let k=0;k<2;k++){const a=th+k*Math.PI,y=115-28*Math.cos(a);K['m'+k].setAttribute('d',Math.sin(a)>0?`M96 ${n(y)}H${Math.abs(y-115)>19?n(cx):294}`:'')}
+    tr(K.tl,x-238,dy);chips(K,'c',6,t>.8&&t<7,t,x,94,1);
+    mvL(K,'tl',262+x-238,52+dy,300,14);
+  }};
+
+  /* ---------- Milling a slot ---------- */
+  M.milling={dur:10,steps:[[0,'The spindle spins the end mill.'],[.6,'The table feeds the workpiece toward the turning cutter.'],[1.3,'The cutter teeth cut a slot as the work moves past. Chips fly off the cutting edges.'],[8.6,'At the end of the cut the table stops, and the next part goes on.']],
+  build:()=>{const id='pm'+Math.random().toString(36).slice(2,8);return svg('End milling working: the table feeds the work under the turning cutter',
+    `<defs><clipPath id="${id}"><rect x="194" y="85" width="16" height="67"/></clipPath></defs>`+
+    G('wk',R(60,170,260,16,'dk')+R(110,130,180,40,'st'))+Rk('sl',194,130,0,22,'air')+
+    R(175,28,54,24,'dk')+R(193,52,18,33,'dk')+R(194,85,16,67,'br')+`<g clip-path="url(#${id})">${Pk('fl','','o')}</g>`+dots('c',8,'#c8501e')+
+    '<path d="M165 26Q202 4 239 26" class="ar"/>'+A(125,205,215,205)+T(170,223,'Table feed')+
+    L(229,40,275,38,'Spindle')+L(210,100,275,100,'End mill')+TG('ch','Chips')+LF('wk',130,150,92,118,'Workpiece')+LF('tb',80,178,50,200,'Table'))},
+  frame(t,K){
+    const dx=t<.6?-100:t<8.6?-100+140*sg(t,.6,8.6):t<9.2?40:-100,o=t<8.6?1:t<9.2?1-sg(t,8.6,9.2):sg(t,9.2,10);
+    tr(K.wk,dx,0);op(K.wk,o);at(K.sl,{width:Math.max(0,96+dx)});op(K.sl,o);
+    const f=(t*60)%12;let d='';for(let y=86+f;y<166;y+=12)d+=`M194 ${n(y)}l16 -8`;K.fl.setAttribute('d',d);
+    const on=dx>-96&&t<8.6;for(let i=0;i<8;i++){const q=fr(t*2.6+i/8),s=1+(i%3)*.4,side=i%2?1:-1;at(K['c'+i],{cx:(side>0?212:192)+side*q*18*s,cy:132-q*22*s+q*q*36});op(K['c'+i],on?1-q:0)}
+    mvT(K,'ch',238,128);op(K.ch,on?1:0);
+    mvL(K,'wk',Math.max(30,130+dx),150,92,118);mvL(K,'tb',Math.max(12,80+dx),178,50,200);
+  }};
+
+  /* ---------- Drilling ---------- */
+  M.drilling={dur:9,steps:[[0,'The spindle spins the drill.'],[1,'The drill feeds down. The point cuts and the flutes carry the chips up and out of the hole.'],[5.3,'The drill breaks through the bottom of the workpiece.'],[6,'The drill is pulled back out, leaving a clean through hole.'],[8,'The next part goes on the table.']],
+  build:()=>{const id='pd'+Math.random().toString(36).slice(2,8);return svg('Drilling working: the turning drill feeds down through the work',
+    `<defs><clipPath id="${id}"><rect data-k="cr" x="194" y="70" width="12" height="102"/></clipPath></defs>`+
+    R(60,180,280,14,'dk')+Rk('wk',100,140,200,40,'st')+Rk('ho',194,140,12,0,'air')+
+    G('dr',R(192,15,16,25,'dk')+R(180,40,40,30,'dk')+R(194,70,12,95,'br')+P('194,165 206,165 200,172','br')+'<path d="M170 62Q200 84 230 62" class="ar"/>')+`<g clip-path="url(#${id})">${Pk('fl','','o')}</g>`+dots('c',8,'#c8501e')+
+    A(130,50,130,112)+T(130,128,'Feed')+
+    LF('ck',220,55,275,45,'Chuck')+LF('db',206,100,275,100,'Drill bit (flutes)')+TG('ch','Chips')+LF('dh',200,165,275,165,'Drilled hole')+L(120,160,95,205,'Workpiece'))},
+  frame(t,K){
+    const dy=t<1?-30:t<6?-30+44*(t-1)/5:t<7?14-44*sg(t,6,7):-30,tip=172+dy;
+    tr(K.dr,0,dy);at(K.cr,{y:70+dy});
+    const dep=t<8?cl(Math.max(0,t<6?tip-140:40),0,40):40*(1-sg(t,8,8.6));at(K.ho,{height:dep});
+    const f=(t*50)%12;let d='';for(let y=172-f;y>60;y-=12)d+=`M194 ${n(y+dy)}l12 -6`;K.fl.setAttribute('d',d);
+    const on=t>1.6&&t<6&&tip>140;for(let i=0;i<8;i++){const q=fr(t*2.4+i/8),s=1+(i%3)*.4,side=i%2?1:-1;at(K['c'+i],{cx:200+side*(6+q*20*s),cy:138-q*18*s+q*q*30});op(K['c'+i],on?1-q:0)}
+    mvT(K,'ch',232,128);op(K.ch,on?1:0);
+    mvL(K,'ck',220,55+dy,275,45);mvL(K,'db',206,Math.min(100+dy,130),275,100);mvL(K,'dh',200,140+Math.max(4,dep/2),275,165);op(K.dhL,dep>3?1:0);op(K.dhD,dep>3?1:0);
+  }};
+
+  /* ---------- MIG welding ---------- */
+  M.welding={dur:10,steps:[[0,'The arc strikes between the wire and the plates and melts a small pool.'],[1,'The torch travels along the joint. The wire feeds in and melts into the weld pool.'],[3,'Shielding gas from the nozzle keeps air away from the hot metal.'],[5,'Behind the torch the pool cools and freezes into the weld bead.'],[9,'At the end of the joint the arc stops.']],
+  build:()=>svg('MIG welding working: the torch travels along the joint and lays a bead',
+    R(30,150,330,22,'st')+'<path d="M30 161H360" class="dash"/>'+
+    Pk('bd','','o','fill:#8fa3b3')+Pk('bh','','o hot')+Pk('rp','','o thin')+
+    G('to','<ellipse cx="200" cy="122" rx="52" ry="32" class="gas"/>'+P('250,25 280,40 222,112 205,100','dk')+'<path d="M214 106L200 142" class="o" stroke-width="3"/>'+
+      Pk('wf','M214 106L200 142','','stroke:#ffd54a;stroke-width:1.5;stroke-dasharray:2 4;fill:none')+'<ellipse cx="200" cy="149" rx="12" ry="5" class="o hot"/>'+
+      `<g data-k="ar">${P('200,131 204,139 213,140 206,146 208,154 200,149 192,154 194,146 187,140 196,139','yel')}</g>`)+dots('s',6,'#ffb347')+
+    A(120,20,60,20)+T(90,36,'Travel direction')+
+    TG('tt','Torch and filler wire')+TG('gs','Shielding gas','end')+TG('wp','Weld pool','middle')+TG('wb','Weld bead','middle')+L(330,168,350,200,'Base metal')),
+  frame(t,K){
+    const x=t<1?310:t<9?310-220*sg(t,1,9):90,dx=x-200,arc=t>.3&&t<9.1,fade=t<9.4?1:1-sg(t,9.4,10);
+    tr(K.to,dx,0);op(K.ar,arc?1:0);if(arc){const s=.7+.5*fr(Math.sin(t*91)*43758);K.ar.setAttribute('transform',`translate(${n(200*(1-s))} ${n(145*(1-s))}) scale(${n(s)})`)}
+    K.wf.setAttribute('stroke-dashoffset',n(-t*30));
+    const L=310-x;K.bd.setAttribute('d',L>2?`M${n(x)} 150Q${n(x)} 143 ${n(x+6)} 143H${n(310)}Q316 143 316 150Z`:'');
+    const hl=Math.min(L,40);K.bh.setAttribute('d',hl>2?`M${n(x)} 150Q${n(x)} 143 ${n(x+6)} 143H${n(x+hl)}V150Z`:'');
+    let rp='';for(let u=x+10;u<310;u+=7)rp+=`M${n(u)} 144q3 3 0 6`;K.rp.setAttribute('d',rp);
+    ['bd','bh','rp'].forEach(k=>op(K[k],fade));
+    for(let i=0;i<6;i++){const q=fr(t*3+i/6),s=i%2?1:-1;at(K['s'+i],{cx:x+s*q*22*(1+(i%3)*.3),cy:146-q*20+q*q*26});op(K['s'+i],arc?1-q:0)}
+    mvT(K,'tt',284+dx,30,'start');if(dx>40)mvT(K,'tt',246+dx,18,'end');
+    dx<-60?mvT(K,'gs',256+dx,106,'start'):mvT(K,'gs',146+dx,106,'end');mvT(K,'wp',x,188,'middle');
+    mvT(K,'wb',(x+44+316)/2,188,'middle');op(K.wb,L>110?fade:0);
+  }};
+
+  /* ---------- FDM 3D printing ---------- */
+  const PL=11,PT=.9,P0=.5;
+  M.printing={dur:12,steps:[[0,'The hot end melts the filament, and the nozzle starts the first layer on the build plate.'],[1.4,'The nozzle moves across and lays a thin line of molten plastic, which cools and sets.'],[2.3,'After each layer the nozzle steps up one layer height and the next layer goes on top.'],[P0+PL*PT,'When the last layer is done the nozzle moves away and the part is taken off the plate.']],
+  build:()=>svg('FDM 3D printing working: the nozzle lays the part down layer by layer',
+    R(70,185,280,12,'dk')+Rk('pb',140,185,140,0,'st')+Pk('ly','','o thin')+Rk('hl',140,180,0,5,'hot')+
+    Pk('fm','','o','stroke-width:3')+Pk('fd','','','stroke:#e0b05c;stroke-width:1.5;stroke-dasharray:3 5;fill:none')+
+    G('ex',R(185,50,50,30,'dk')+R(202,80,16,22,'br')+P('202,102 218,102 210,114','hot'))+
+    LF('fi',210,25,320,16,'Filament')+LF('ex',235,62,320,36,'Extruder')+LF('he',218,92,320,56,'Hot end')+LF('nz',212,108,320,76,'Nozzle (0.4 mm)')+LF('pl',280,160,320,160,'Printed layers')+L(100,191,78,215,'Build plate')),
+  frame(t,K){
+    const u=(t-P0)/PT,k=t<P0?0:Math.min(PL,Math.floor(u)),pq=t<P0?0:k>=PL?1:u-k,done=Math.min(k,PL),end=t>=P0+PL*PT;
+    const dir=k%2?-1:1,x=end?280+80*sg(t,P0+PL*PT,P0+PL*PT+.8):(dir>0?140+140*pq:280-140*pq);
+    const layer=Math.min(k,PL-1),dy=end?(178-5*PL)-114-20*sg(t,P0+PL*PT,P0+PL*PT+.8):(178-5*layer)-114,fadeP=t<11.4?1:1-sg(t,11.4,11.9);
+    tr(K.ex,x-210,dy);
+    const hb=5*done;at(K.pb,{y:185-hb,height:hb});op(K.pb,fadeP);
+    let d='';for(let i=1;i<done;i++)d+=`M140 ${185-5*i}H280`;K.ly.setAttribute('d',d);op(K.ly,fadeP);
+    if(!end&&t>=P0){const y=180-5*k;at(K.hl,{y,x:dir>0?140:x,width:dir>0?x-140:280-x});op(K.hl,1)}else op(K.hl,0);
+    K.fm.setAttribute('d',`M210 0V${n(50+dy)}`);K.fm.setAttribute('transform',`translate(${n(x-210)} 0)`);
+    K.fd.setAttribute('d',`M${n(x)} 0V${n(50+dy)}`);K.fd.setAttribute('stroke-dashoffset',n(end?0:-t*12));
+    mvL(K,'fi',x,Math.min(25,50+dy-6),320,16);mvL(K,'ex',x+25,62+dy,320,36);mvL(K,'he',x+8,92+dy,320,56);mvL(K,'nz',x+2,108+dy,320,76);
+    mvL(K,'pl',280,185-Math.max(hb,2)/2,320,160);op(K.plL,hb>0?fadeP:0);op(K.plD,hb>0?fadeP:0);
+  }};
+
+  /* ---------- Heat treatment ---------- */
+  const HP=[[0,50,185],[2,120,65],[4,200,65],[4.6,225,185],[6,275,115],[7.6,335,115],[9.2,380,185],[10,380,185]];
+  const hAt=t=>{let i=0;while(i<HP.length-2&&t>=HP[i+1][0])i++;const a=HP[i],b=HP[i+1],q=cl((t-a[0])/(b[0]-a[0]));return [i,a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q]};
+  M.heat={dur:10,steps:[[0,'Heat: the steel is heated in a furnace to its austenitising temperature (about 850 °C).'],[2,'Soak: it is held there so the whole section reaches the same temperature.'],[4,'Quench: it is plunged into oil or water. The fast cooling makes it very hard (martensite) but brittle.'],[4.6,'Temper: it is reheated to a lower temperature to trade a little hardness for toughness.'],[7.6,'Air cool: it cools in still air. The part is now hard and tough.']],
+  build:()=>svg('Heat treatment working: the temperature follows the hardening and tempering cycle',
+    '<path d="M50 20V190H400" class="axis"/><path d="M50 185L120 65H200L225 185L275 115H335L380 185" class="curve" style="stroke:#c4dde7;stroke-dasharray:4 4"/>'+Pk('cv','','curve')+Ck('mk',50,185,5,'hot')+
+    `<text data-k="p0" x="100" y="140" text-anchor="start">Heat</text><text data-k="p1" x="160" y="52" text-anchor="middle">Soak at austenitising temperature</text><text data-k="p2" x="205" y="125" text-anchor="end">Quench</text><text data-k="p3" x="305" y="102" text-anchor="middle">Temper (reheat)</text><text data-k="p4" x="355" y="175" text-anchor="end">Air cool</text>`+
+    T(225,212,'Time')+'<text transform="rotate(-90 18 105)" x="18" y="105" text-anchor="middle">Temperature</text>'+
+    R(296,8,112,58,'air')+Rk('fg',300,24,104,38,'hot')+Rk('tk',300,40,104,22,'sky')+dots('b',6,'#f6f8f9')+Rk('pt',322,38,60,9,'st')+TG('ev','Furnace','middle')),
+  frame(t,K){
+    const [i,x,y]=hAt(t),f=(185-y)/120;
+    let d=`M${HP[0][1]} ${HP[0][2]}`;for(let j=1;j<=i;j++)d+=`L${HP[j][1]} ${HP[j][2]}`;d+=`L${n(x)} ${n(y)}`;K.cv.setAttribute('d',d);
+    at(K.mk,{cx:x,cy:y});fillK(K.mk,glow(f));
+    const ph=i<2?(i===0?0:1):i===2?2:i<5?3:4;for(let j=0;j<5;j++){K['p'+j].style.fill=j===ph?'#c8501e':'#14222e';K['p'+j].style.fontWeight=j===ph?'700':'400'}
+    const furn=ph<2||ph===3,quen=ph===2;
+    op(K.fg,furn?.35+.4*f:0);op(K.tk,quen?1:0);
+    at(K.pt,{y:quen?46:38});fillK(K.pt,glow(f));
+    for(let j=0;j<6;j++){const q=fr(t*3+j/6);at(K['b'+j],{cx:328+j*9,cy:58-q*14,r:1.6});K['b'+j].style.stroke='#4f86ff';op(K['b'+j],quen&&f>.05?1-q:0)}
+    K.ev.textContent=quen?'Oil quench':ph===3?'Temper furnace':furn?'Furnace':'Still air';mvT(K,'ev',352,20,'middle');
+  }};
   return M;
 })();
 
@@ -1549,11 +1737,11 @@ const SLIDES=[
  '<h3>Machine concepts</h3><p class="sub">Eight complete machines with a labelled concept image, how each works, its main parts and what to check when designing it. Tap an image to watch the machine work.</p>'+jump(MACH.map(m=>['m-'+m.id,m.t]))+MACH.map(m=>mkA(m,'m-')).join('')+
  '<h3>Machine elements and mechanisms</h3><p class="sub">The building blocks inside every machine.</p>'+jump(ELEM.map(m=>['e-'+m.id,m.t]))+ELEM.map(m=>mk(m,'e-')).join('')+
  '<h3>Design for manufacturing</h3>'+cards([['Castings','Use draft angles and keep wall thickness even. Add generous fillets at corners.'],['Machined parts','Use inside radii that match standard cutters and avoid deep, narrow pockets.'],['Sheet metal','Keep bend radius near the thickness and holes away from bend lines.'],['Tolerances','Tighten only where function needs it. Every extra decimal place adds cost.']]))},
-{name:'Manufacturing',desc:'How raw metal becomes a finished part, process by process.',html:()=>page('Manufacturing','The complete route from raw material to finished part. Each process has a labelled diagram, the steps, typical parts and key points.',
+{name:'Manufacturing',desc:'How raw metal becomes a finished part, process by process.',html:()=>page('Manufacturing','The complete route from raw material to finished part. Each process has a labelled diagram, the steps, typical parts and key points. Tap a process image to watch it work.',
  '<h3>Process map</h3><div class="flow"><span>Raw material</span><i>›</i><span>Primary shaping</span><i>›</i><span>Machining</span><i>›</i><span>Joining</span><i>›</i><span>Heat treatment</span><i>›</i><span>Finishing</span><i>›</i><span>Inspection</span><i>›</i><span>Assembly</span></div>'+
  '<p class="lead" style="margin:.2rem 0 .6rem">Jump to a process:</p><div class="flow">'+PROC.map(p=>`<button data-go="p-${p.id}">${p.n}</button>`).join('')+'</div>'+
  '<h3>Example route: a stepped shaft</h3><div class="flow"><span>Bar stock</span><i>›</i><span>Turning</span><i>›</i><span>Milling a keyway</span><i>›</i><span>Drilling a cross hole</span><i>›</i><span>Heat treatment</span><i>›</i><span>Grinding</span><i>›</i><span>Inspection</span></div>'+
- PROC.map(p=>`<article class="proc" id="p-${p.id}"><div class="fig">${FIG[p.id]()}<small>${p.cap}</small></div><div><span class="tag">${p.g}</span><h3>${p.n}</h3><p>${p.sum}</p><h5>How it works</h5><ol>${li(p.steps)}</ol><h5>Typical parts</h5><p>${p.parts}</p><h5>Key points</h5><ul>${li(p.keys)}</ul></div></article>`).join(''))},
+ PROC.map(p=>`<article class="proc" id="p-${p.id}"><div class="fig${MANIM[p.id]?' anim':''}" data-anim="${p.id}">${MANIM[p.id]?`<button type="button" class="playb" aria-label="Play the ${p.n} working animation">&#9654; See it work</button>`:''}${FIG[p.id]()}<small>${p.cap}</small></div><div><span class="tag">${p.g}</span><h3>${p.n}</h3><p>${p.sum}</p><h5>How it works</h5><ol>${li(p.steps)}</ol><h5>Typical parts</h5><p>${p.parts}</p><h5>Key points</h5><ul>${li(p.keys)}</ul></div></article>`).join(''))},
 {name:'Quality',desc:'Measure, inspect and prove the part is right.',html:()=>page('Quality','Inspection confirms the part matches the drawing before it ships. Each tool and test below has a labelled image.',
  '<h3>Inspection flow</h3>'+wide(FIG.flowquality(),'Where inspection happens from material arrival to shipping.')+
  '<h3>Measuring tools</h3>'+jump(TOOLS.map(m=>['q-'+m.id,m.t]))+TOOLS.map(m=>mk(m,'q-')).join('')+
