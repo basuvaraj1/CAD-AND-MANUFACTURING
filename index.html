@@ -1689,6 +1689,193 @@ const MANIM=(()=>{
     for(let j=0;j<6;j++){const q=fr(t*3+j/6);at(K['b'+j],{cx:328+j*9,cy:58-q*14,r:1.6});K['b'+j].style.stroke='#4f86ff';op(K['b'+j],quen&&f>.05?1-q:0)}
     K.ev.textContent=quen?'Oil quench':ph===3?'Temper furnace':furn?'Furnace':'Still air';mvT(K,'ev',352,20,'middle');
   }};
+
+  /* ================= Quality animations ================= */
+  const way=(P,t)=>{let i=0;while(i<P.length-2&&t>=P[i+1][0])i++;const a=P[i],b=P[i+1],q=ez((t-a[0])/(b[0]-a[0]));return a.map((v,j)=>j?v+(b[j]-v)*q:t)};
+  const tc=(k,c,fw)=>(e=>{e.style.fill=c;if(fw)e.style.fontWeight=fw});
+
+  /* ---------- Vernier caliper ---------- */
+  M.caliper={dur:10,steps:[[0,'Close the jaws and check that the two zero lines match.'],[2.4,'Open the jaws and place the part between them.'],[4.6,'Slide the jaw gently onto the part and lock the screw.'],[6.6,'Read the main scale just before the vernier zero (red mark on the main scale).'],[8,'Add the vernier line that lines up with a main scale line (red), times 0.02 mm.']],
+  build:()=>svg('Vernier caliper working: zero, close on the part, lock and read',
+    R(40,92,350,22,'st')+R(40,114,14,80,'st')+R(40,64,14,28,'st')+
+    `<path d="${Array.from({length:30},(_,i)=>`M${60+i*10} 92v${i%5?4:8}`).join('')}" class="o" style="stroke-width:.9"/>`+
+    G('pt',R(54,140,70,40,'sky')+T2(89,163,'Part','middle',11,600))+
+    G('sj',R(124,80,96,40,'br')+R(124,120,14,74,'br')+R(124,60,14,20,'br')+Rk('sc',180,68,16,12,'dk')+
+      `<path d="${Array.from({length:10},(_,i)=>`M${132+i*8} 112v-6`).join('')}" class="o" style="stroke-width:.9"/>`+Pk('m2','M140 117V103','','stroke:#e0453a;stroke-width:2.5'))+
+    Pk('m1','M130 88V101','','stroke:#e0453a;stroke-width:2.5')+
+    L(47,185,53,218,'Fixed jaw')+LF('sj',131,160,134,208,'Sliding jaw')+LF('vs',200,82,233,34,'Vernier scale (0.02 mm)')+L(340,95,343,64,'Main scale')+L(47,78,100,22,'Inside jaws')+
+    TG('rd','Reading = main + vernier line × 0.02','middle')),
+  frame(t,K){
+    const dx=t<1.5?50-120*sg(t,0,1.5):t<2.4?-70:t<3.6?-70+110*sg(t,2.4,3.6):t<4.6?40:t<6?40-40*sg(t,4.6,6):t<9.4?0:50*sg(t,9.4,10);
+    tr(K.sj,dx,0);const pin=t<3.6?0:t<4.6?sg(t,3.6,4.6):t<9.4?1:1-sg(t,9.4,10);tr(K.pt,0,40*(1-pin));op(K.pt,pin);
+    fillK(K.sc,t>6&&t<9.4?'#c8501e':'#4a5d6c');
+    op(K.m1,t>6.6&&t<9.4?1:0);op(K.m2,t>8&&t<9.4?1:0);
+    mvL(K,'sj',131+dx,160,134,208);mvL(K,'vs',200+dx,82,233,34);
+    mvT(K,'rd',290,150);op(K.rd,t>8&&t<9.4?1:0);
+  }};
+
+  /* ---------- Micrometer ---------- */
+  M.micro={dur:9,steps:[[0,'Check the zero: close the spindle on the anvil. It should read 0.00 mm.'],[2,'Open it and place the part against the anvil.'],[3.8,'Turn the thimble. The screw moves the spindle onto the part.'],[5.6,'Finish with the ratchet until it clicks, so the force is always the same.'],[6.6,'Read the sleeve in mm, then add the thimble line on the sleeve line × 0.01 mm.']],
+  build:()=>{const id='mi'+Math.random().toString(36).slice(2,8);return svg('Micrometer working: zero, close on the part with the ratchet and read',
+    `<defs><clipPath id="${id}"><rect data-k="cp" x="318" y="128" width="56" height="44"/></clipPath></defs>`+
+    R(50,62,16,100,'st')+R(50,62,202,16,'st')+R(236,62,16,100,'st')+R(66,144,34,12,'dk')+
+    G('wp',R(100,140,36,20,'sky')+L(118,160,100,204,'Workpiece'))+
+    Rk('sp',136,146,140,8,'st')+R(252,138,70,24,'st')+
+    `<path d="${Array.from({length:10},(_,i)=>`M${258+i*6} 138v5`).join('')}" class="o" style="stroke-width:.9"/>`+'<path d="M252 150H322" class="o thin"/>'+
+    Rk('th',318,128,56,44,'br')+`<g clip-path="url(#${id})">${Pk('tl','','o thin')}</g>`+Rk('ra',374,134,28,32,'dk')+
+    L(83,144,89,104,'Anvil')+L(160,150,166,114,'Spindle')+L(150,70,153,30,'Frame')+L(285,140,293,104,'Sleeve (mm scale)')+LF('th',340,170,320,205,'Thimble (0.01 mm)')+LF('ra',388,166,380,200,'Ratchet')+
+    TG('ck','click','middle')+TG('rd','Reading = sleeve mm + thimble line × 0.01 mm','middle'))},
+  frame(t,K){
+    const dx=t<1.4?14-50*sg(t,0,1.4):t<2?-36:t<3?-36+50*sg(t,2,3):t<3.8?14:t<5.6?14-14*sg(t,3.8,5.6):t<8.4?0:14*sg(t,8.4,9);
+    at(K.sp,{x:136+dx});['th','ra'].forEach(k=>at(K[k],{x:(k==='th'?318:374)+dx}));at(K.cp,{x:318+dx});
+    const ph=fr(-dx/11)*8;let d='';for(let y=128+ph;y<172;y+=8)d+=`M${n(318+dx)} ${n(y)}h56`;K.tl.setAttribute('d',d);
+    const pin=t<3?0:t<3.8?sg(t,3,3.8):t<8.4?1:1-sg(t,8.4,9);tr(K.wp,0,40*(1-pin));op(K.wp,pin);
+    const clk=t>5.6&&t<6.4;fillK(K.ra,clk&&fr(t*6)<.5?'#c8501e':'#4a5d6c');mvT(K,'ck',388+dx,124,'middle');op(K.ck,clk?1:0);
+    mvL(K,'th',340+dx,170,320,205);mvL(K,'ra',388+dx,166,380,200);
+    mvT(K,'rd',215,224);op(K.rd,t>6.6&&t<8.4?1:0);
+  }};
+
+  /* ---------- Dial indicator ---------- */
+  const DA=r=>41+r*12;
+  const dPre=t=>t<1?2*sg(t,0,1):2,dAmp=t=>t<3?0:t<3.6?sg(t,3,3.6):t<7.4?1:1-sg(t,7.4,8),dWave=(x,t)=>dAmp(t)*2.5*(1+Math.sin((x-190)/18+(t-3)*2.2-1.57));
+  M.dial={dur:9,steps:[[0,'The plunger is pressed onto the surface with a little preload.'],[1.4,'Turn the bezel so the needle reads zero.'],[3,'Move the part under the tip. The plunger rises and falls with the surface.'],[3.6,'Each small rise turns the needle. One mark is 0.01 mm.'],[7.4,'The difference between the highest and lowest reading is the total indicator reading (TIR).']],
+  build:()=>svg('Dial indicator working: preload, zero the bezel, then read the movement',
+    C(190,96,64,'dk')+C(190,96,54,'air')+
+    G('dl',`<path d="${Array.from({length:50},(_,i)=>{const a=i*7.2*Math.PI/180,r1=i%5?50:46;return `M${(190+r1*Math.sin(a)).toFixed(1)} ${(96-r1*Math.cos(a)).toFixed(1)}L${(190+53*Math.sin(a)).toFixed(1)} ${(96-53*Math.cos(a)).toFixed(1)}`}).join('')}" class="o" style="stroke-width:.9"/>`+'<path d="M190 43V54" style="stroke:#e0453a;stroke-width:3"/>'+T2(190,64,'0','middle',9,700))+
+    Pk('nd','M190 96L220 62','nd')+C(190,96,4,'dk')+R(184,26,12,10,'dk')+
+    G('pl',R(184,160,12,44,'st')+C(190,208,5,'dk'))+Pk('sf','','o dk')+
+    A(222,200,222,178)+T2(230,192,'Travel','start',10,600)+
+    L(244,70,293,44,'Bezel (turn to zero)')+LF('nd',213,66,293,74,'Needle (pointer)')+L(215,112,293,114,'Dial (0.01 mm per mark)')+LF('pl',196,182,147,186,'Plunger')+LF('ct',185,208,127,204,'Contact tip')+L(250,218,303,208,'Work surface')+
+    TG('tir','TIR = highest − lowest','start')),
+  frame(t,K){
+    const pre=dPre(t),r=pre+dWave(190,t),a=DA(r),bz=t<1.4?0:t<3?DA(2)*sg(t,1.4,3):DA(2);
+    rot(K.dl,bz,190,96);rot(K.nd,a-41,190,96);
+    tr(K.pl,0,-r);
+    const base=214-1.5*pre;let d='M100 222';
+    for(let x=100;x<=280;x+=4)d+=`L${x} ${n(base-dWave(x,t))}`;
+    d+='L280 222Z';K.sf.setAttribute('d',d);
+    mvL(K,'nd',190+20*Math.sin(a*Math.PI/180),96-20*Math.cos(a*Math.PI/180),293,74);mvL(K,'pl',196,182-r,147,186);mvL(K,'ct',185,208-r,127,204);
+    mvT(K,'tir',6,168);op(K.tir,t>7.4&&t<8.8?1:0);
+  }};
+
+  /* ---------- Go / no-go plug gauge ---------- */
+  M.gauge={dur:10,steps:[[0,'Offer the GO end to the hole. The GO end is the smallest size the hole may be.'],[1.2,'The GO end enters, so the hole is not too small.'],[3,'Pull the gauge out and turn it round.'],[5,'Offer the NO GO end. It is the largest size the hole may be.'],[6,'The NO GO end does not enter, so the hole is not too big.'],[7.6,'Both checks pass: the hole is in tolerance.']],
+  build:()=>svg('Go / no-go gauge working: the GO end enters and the NO GO end does not',
+    R(14,60,50,45,'st')+R(14,123,50,45,'st')+R(14,105,50,18,'air')+L(30,160,40,200,'Part with a hole')+
+    G('gg',R(150,98,120,32,'dk')+R(60,106,90,16,'st')+R(270,104,36,20,'br'))+
+    TG('go','GO','middle')+TG('ng','NO GO','middle')+LF('hd',210,130,213,189,'Handle')+
+    TG('r1','GO end enters: not too small','start')+TG('r2','NO GO end stops: not too big','start')+TG('r3','Hole in tolerance','middle')),
+  frame(t,K){
+    let dx=t<1.2?60-100*sg(t,0,1.2):t<2?-40:t<3?-40+100*sg(t,2,3):t<5?60:t<6?60-110*sg(t,5,6):t<9.4?-50:-50+110*sg(t,9.4,10);
+    if(t>6&&t<6.4)dx+=3*Math.sin((t-6)/.4*Math.PI);
+    const s=t<3?1:t<4.4?Math.cos(Math.PI*sg(t,3,4.4)):t<9.4?-1:-Math.cos(Math.PI*sg(t,9.4,10));
+    K.gg.setAttribute('transform',`translate(${n(dx)} 0) translate(210 0) scale(${n(s)} 1) translate(-210 0)`);
+    const X=x=>210+s*(x-210)+dx;
+    mvT(K,'go',X(105),101,'middle');mvT(K,'ng',X(288),99,'middle');op(K.go,Math.abs(s)>.3?1:0);op(K.ng,Math.abs(s)>.3?1:0);
+    mvL(K,'hd',210+dx,130,213,189);
+    tc(0,'#1f8a4c','600')(K.r1);tc(0,'#1f8a4c','600')(K.r2);tc(0,'#1f8a4c','700')(K.r3);
+    mvT(K,'r1',120,40);op(K.r1,t>1.2&&t<9.4?1:0);mvT(K,'r2',120,58);op(K.r2,t>6&&t<9.4?1:0);mvT(K,'r3',210,216);op(K.r3,t>7.6&&t<9.4?1:0);
+  }};
+
+  /* ---------- CMM ---------- */
+  const CP=[[0,196,150],[1,165,150],[1.8,165,176],[2.4,165,150],[3.2,235,150],[4,235,176],[4.6,235,150],[5.4,136,150],[6.2,136,189],[6.8,144,189],[7.2,136,189],[7.8,136,150],[8.8,264,150],[9.6,264,189],[10.2,256,189],[10.6,264,189],[11.2,264,150],[12,196,150]];
+  const CT=[[1.8,165,182],[4,235,182],[6.8,150,189],[10.2,250,189]];
+  M.cmm={dur:12,steps:[[0,'The part is fixed on the granite table.'],[1,'The probe moves down and touches a point. The machine records its X, Y and Z coordinates.'],[2.4,'It touches more points on each feature, on the top and on both sides.'],[10.4,'The software fits planes through the points and reports the size against the drawing.']],
+  build:()=>svg('Coordinate measuring machine working: the probe touches points and the software fits the part',
+    R(40,196,340,14,'dk')+R(80,70,14,126,'st')+R(326,70,14,126,'st')+R(150,182,100,14,'sky')+
+    G('pr',R(190,98,12,50,'dk')+R(194,148,4,28,'st'))+Ck('bl',196,180,6,'hot')+R(80,56,260,18,'st')+Rk('ca',176,74,40,24,'br')+
+    CT.map((_,i)=>Ck('p'+i,-20,-20,3,'red')).join('')+Pk('ft','M146 182H254M150 178V200M250 178V200','','stroke:#0b7fa6;stroke-width:1.5;stroke-dasharray:4 3;fill:none')+
+    A(110,44,160,44)+T2(166,48,'X','start',11,600)+A(312,118,312,150)+T2(318,138,'Z','start',11,600)+
+    R(346,96,70,40,'air')+TG('pn','Points: 0','middle')+TG('rs','Width 100.02','middle')+
+    L(120,56,123,28,'Bridge beam (moves in Y)')+G('phg',LF('ph',196,86,253,82,'Probe head'))+G('stg',LF('st',198,165,253,164,'Stylus'))+L(160,192,100,218,'Workpiece')+L(300,203,303,224,'Granite table')),
+  frame(t,K){
+    const [,bx,by]=way(CP,t),dx=bx-196,dz=by-180;
+    tr(K.pr,dx,dz);at(K.bl,{cx:bx,cy:by});at(K.ca,{x:176+dx});
+    let np=0;CT.forEach(([tt,x,y],i)=>{const on=t>=tt;if(on)np++;at(K['p'+i],{cx:on?x:-20,cy:on?y:-20})});
+    const touch=CT.some(([tt])=>t>=tt-.05&&t<tt+.3);fillK(K.bl,touch?'#e0453a':'#f08a3c');
+    K.pn.textContent=`Points: ${np}`;mvT(K,'pn',381,112,'middle');mvT(K,'rs',381,128,'middle');op(K.rs,t>10.6?1:0);op(K.ft,t>10.6?1:0);
+    mvL(K,'ph',196+dx,86,253,82);mvL(K,'st',198+dx,165+dz,253,164);const lv=1-cl((dx-12)/14);op(K.phg,lv);op(K.stg,lv);
+  }};
+
+  /* ---------- Rockwell hardness ---------- */
+  M.hardness={dur:10,steps:[[0,'The diamond cone indenter comes down to the specimen.'],[1,'The minor load (10 kgf) seats the indenter. This depth is the zero.'],[3,'The major load (150 kgf for HRC) pushes the cone deeper.'],[6,'The major load comes off. The minor load stays, and the metal springs back a little.'],[7,'The extra depth h left behind gives the hardness number. A smaller h means a harder metal.']],
+  build:()=>svg('Rockwell hardness test working: minor load, major load, then read the depth',
+    Pk('sp','','o st')+R(80,186,260,16,'dk')+
+    G('id',R(204,48,12,60,'st')+R(198,108,24,22,'dk')+P('202,130 218,130 210,162','br'))+
+    G('ar',A(210,8,210,46))+TG('ld','','start')+Pk('zl','M150 154H270','dash')+Pk('hd','','ld')+
+    LF('in',204,140,150,114,'Diamond cone indenter')+L(300,172,333,172,'Specimen')+L(335,194,343,214,'Anvil')+G('hl',L(244,157,284,132,'Penetration depth h'))+
+    T2(210,222,'The depth h gives the hardness number: smaller h means harder','middle',10)),
+  frame(t,K){
+    const tip=t<1?132+22*sg(t,0,1):t<3?154:t<5?154+10*sg(t,3,5):t<6?164:t<7?164-3*sg(t,6,7):t<9?161:161-29*sg(t,9,10);
+    const dent=t<9?Math.max(0,tip-152):9*(1-sg(t,9.6,10)),w=dent*.25;
+    tr(K.id,0,tip-162);
+    K.sp.setAttribute('d',`M100 152H${n(210-w)}L210 ${n(152+dent)}L${n(210+w)} 152H320V186H100Z`);
+    const lt=t>=1&&t<3?'Minor load 10 kgf':t>=3&&t<6?'Major load 150 kgf':t>=6&&t<9?'Minor load 10 kgf':'';K.ld.textContent=lt;mvT(K,'ld',220,24,'start');op(K.ar,lt?1:0);
+    op(K.zl,t>1.5&&t<9.6?1:0);
+    const show=t>7&&t<9.6;K.hd.setAttribute('d',show?'M244 154V161M240 154H248M240 161H248':'');op(K.hl,show?1:0);
+    mvL(K,'in',204,140+tip-162,150,114);
+  }};
+
+  /* ---------- Dye penetrant ---------- */
+  M.dpi={dur:11,steps:[[0,'Clean: remove dirt, oil and paint so any crack is open.'],[2,'Apply the penetrant. It soaks into any crack open to the surface (wait 5 to 30 minutes).'],[4.2,'Wipe the excess penetrant off the surface. The penetrant stays in the crack.'],[6,'Spray a thin white developer. It draws the penetrant back out of the crack.'],[8.2,'Inspect: a red line on the white coat shows the crack.']],
+  build:()=>{const names=[['Clean',''],['Apply','penetrant'],['Wipe off','excess'],['Apply','developer'],['Inspect','']];let s='';
+    names.forEach((nm,i)=>{const x=i*86,cx=x+38,ck=`M${cx} 110l-4 14l6 12l-3 10`;
+      s+=R(x,110,76,50,'st')+Pa(ck,'')+Pk('cr'+i,i?ck:'','',`stroke:#e0453a;stroke-width:3;fill:none;stroke-dasharray:46;stroke-dashoffset:46`)+
+        (i===0?[14,34,56,66].map((d,j)=>Ck('dt'+j,x+d,107,2,'dk')).join('')+Rk('cl0',x,96,14,10,'wh'):'')+
+        (i===1?Rk('pl1',x,100,0,10,'red'):'')+
+        (i===2?Rk('pl2',x,100,76,10,'red')+Rk('cl2',x-14,96,14,10,'wh'):'')+
+        (i===3?Rk('dv3',x,102,0,8,'wh')+Ck('bl3',cx,106,0,'red'):'')+
+        (i===4?Rk('dv4',x,102,76,8,'wh')+Pk('in4',`M${cx-6} 108h12`,'','stroke:#e0453a;stroke-width:4')+G('mg',C(x+56,84,12,'air')+Ln(x+64,93,x+72,102)):'')+
+        `<circle data-k="n${i}" cx="${cx}" cy="70" r="10" fill="#0b7fa6"/><text x="${cx}" y="74" text-anchor="middle" style="font-size:11px;font-weight:600;fill:#fff">${i+1}</text>`+
+        T2(cx,182,nm[0],'middle',11,600)+(nm[1]?T2(cx,196,nm[1],'middle',11,600):'')});
+    return svgW('Dye penetrant test working: clean, penetrant, wipe, developer, inspect','<g transform="translate(4 0)">'+s+T2(215,226,'Dwell time 5 to 30 minutes after step 2. Only finds cracks open to the surface.','middle',11)+'</g>',438,236)},
+  frame(t,K){
+    const st=t<2?0:t<4.2?1:t<6?2:t<8.2?3:4;
+    for(let i=0;i<5;i++){K['n'+i].setAttribute('fill',i===st?'#c8501e':i<st?'#1f8a4c':'#0b7fa6');op(K['n'+i],1)}
+    const c0=sg(t,.3,1.8);at(K.cl0,{x:-4+80*c0});op(K.cl0,t>.3&&t<1.9?1:0);for(let j=0;j<4;j++)op(K['dt'+j],1-sg(t,.4+j*.3,.8+j*.3));
+    at(K.pl1,{width:76*sg(t,2.2,3)});
+    const seep=sg(t,3,4);for(let i=1;i<5;i++){const v=i===1?seep:i===2?(t>=4.2?1:0):i===3?(t>=6?1:0):1;K['cr'+i].style.strokeDashoffset=n(46*(1-v))}
+    const w2=sg(t,4.4,5.6);at(K.pl2,{x:172+76*w2,width:76*(1-w2)});op(K.pl2,t>=4.2?1:0);at(K.cl2,{x:158+80*w2});op(K.cl2,t>4.4&&t<5.7?1:0);
+    op(K.cr2,t>=4.2?1:0);op(K.cr3,t>=6?1:0);op(K.cr4,0);
+    at(K.dv3,{width:76*sg(t,6.2,7)});op(K.dv3,t>=6?1:0);at(K.bl3,{r:5*sg(t,7,8)});
+    op(K.dv4,t>=8.2?1:0);op(K.in4,t>=8.2?1:0);const m=sg(t,8.4,9.6);tr(K.mg,-10*(1-m),-24*(1-m));op(K.mg,t>=8.2?1:0);
+  }};
+
+  /* ---------- Ultrasonic ---------- */
+  const UV=230,U0=.127,UF=U0+66/UV,UB=U0+136/UV;
+  const uX=tau=>292+tau*110;
+  M.ultra={dur:9,steps:[[0,'Couplant gel lets the sound pass from the probe into the part.'],[.4,'The probe sends a short pulse of sound into the part.'],[1.2,'Part of the sound bounces off the flaw and comes back first.'],[2.1,'The rest bounces off the back wall and comes back later.'],[3,'The display plots each echo against time. Depth = sound speed × time ÷ 2. The probe keeps pulsing.']],
+  build:()=>svg('Ultrasonic test working: a sound pulse echoes from the flaw and the back wall',
+    R(60,120,200,70,'st')+R(130,88,48,32,'dk')+R(130,119,48,3,'sky')+P('138,122 170,122 182,190 126,190','gas')+`<ellipse cx="152" cy="155" rx="8" ry="4" class="o air"/>`+
+    Pk('w1','','','stroke:#4f86ff;stroke-width:2.5;fill:none')+Pk('w2','','','stroke:#e0453a;stroke-width:2.5;fill:none')+Pk('w3','','','stroke:#4f86ff;stroke-width:2.5;fill:none')+
+    R(285,70,125,90,'dk')+Pk('tr','','','stroke:#ffd54a;stroke-width:2;fill:none')+
+    T2(306,176,'Pulse','middle',10)+T2(343,176,'Flaw','middle',10)+T2(372,190,'Back wall','middle',10)+T2(347,60,'Display','middle',11,600)+
+    L(134,121,57,92,'Couplant')+L(155,88,190,50,'Probe (transducer)')+L(145,185,100,215,'Sound beam')+L(160,155,205,152,'Flaw')+L(230,190,238,219,'Back wall')),
+  frame(t,K){
+    const tau=fr(t/3),hw=y=>16+(y-122)*12/68,arc=(y,a,b)=>`M${n(a)} ${n(y)}Q${n((a+b)/2)} ${n(y+5)} ${n(b)} ${n(y)}`;
+    const d=(tau-U0)*UV;
+    K.w1.setAttribute('d',d>0&&d<68?arc(122+d,154-hw(122+d),154+hw(122+d)):'');
+    const df=(tau-U0)*UV-33;K.w2.setAttribute('d',df>0&&df<33?arc(155-df,144,160):'');
+    const db=(tau-U0)*UV-68;K.w3.setAttribute('d',db>0&&db<68?arc(190-db,154-hw(190-db),154+hw(190-db)):'');
+    const sp=(x0,h)=>`L${n(x0-3)} 140L${n(x0)} ${140-h}L${n(x0+3)} 140`;
+    let p=`M292 140`;[[U0,55],[UF,20],[UB,40]].forEach(([tt,h])=>{if(tau>tt)p+=sp(uX(tt),h)});p+=`L${n(uX(tau))} 140`;K.tr.setAttribute('d',p);
+  }};
+
+  /* ---------- Control chart ---------- */
+  const CY=[108,98,114,92,106,100,120,96,38,110];
+  M.ctrl={dur:12,steps:[[0,'Take a small sample at regular intervals and measure it.'],[.5,'Plot the average of each sample. Points between the limits show normal variation.'],[8.5,'This point is above the upper control limit. Stop and investigate the cause.'],[10.2,'Fix the cause, then keep plotting to confirm the process is back in control.']],
+  build:()=>svg('Control chart working: points are plotted one by one and one falls outside the limits',
+    `<path d="M50 20V190H300" class="axis"/>`+`<path d="M50 50H300M50 160H300" class="dash"/><path d="M50 105H300" class="o" style="stroke:#0b7fa6"/>`+
+    Pk('ln','','curve','stroke-width:1.5')+CY.map((y,i)=>`<circle data-k="p${i}" cx="${70+i*24}" cy="${y}" r="4" fill="${i===8?'#e0453a':'#0b7fa6'}" opacity="0"/>`).join('')+
+    `<circle data-k="rg" cx="262" cy="38" r="8" style="fill:none;stroke:#e0453a;stroke-width:2" opacity="0"/>`+
+    T2(306,54,'UCL = mean + 3σ','start',10)+T2(306,109,'Centre line = mean','start',10)+T2(306,164,'LCL = mean − 3σ','start',10)+
+    G('lb',L(262,38,200,16,'Out of control: investigate'))+T2(175,212,'Sample number','middle',11)+`<text transform="rotate(-90 18 105)" x="18" y="105" text-anchor="middle">Measurement</text>`),
+  frame(t,K){
+    const raw=t<.5?0:Math.floor(t-.5)+1,k=Math.min(10,raw),q=raw>10?1:t<.5?0:Math.min(1,(t-.5)%1/.3);
+    let d='';for(let i=0;i<k;i++){const x=70+i*24,y=CY[i];if(i===k-1&&i>0){const px=70+(i-1)*24,py=CY[i-1];d+=`L${n(px+(x-px)*q)} ${n(py+(y-py)*q)}`}else d+=(i?'L':'M')+`${x} ${y}`}
+    K.ln.setAttribute('d',d);for(let i=0;i<10;i++)op(K['p'+i],i<k-1||(i===k-1&&q>=1)?1:0);
+    const on=k>=9;op(K.lb,on?1:0);const r=fr(t*1.2);at(K.rg,{r:6+10*r});op(K.rg,on&&t<10.2?1-r:0);
+  }};
   return M;
 })();
 
@@ -1742,11 +1929,11 @@ const SLIDES=[
  '<p class="lead" style="margin:.2rem 0 .6rem">Jump to a process:</p><div class="flow">'+PROC.map(p=>`<button data-go="p-${p.id}">${p.n}</button>`).join('')+'</div>'+
  '<h3>Example route: a stepped shaft</h3><div class="flow"><span>Bar stock</span><i>›</i><span>Turning</span><i>›</i><span>Milling a keyway</span><i>›</i><span>Drilling a cross hole</span><i>›</i><span>Heat treatment</span><i>›</i><span>Grinding</span><i>›</i><span>Inspection</span></div>'+
  PROC.map(p=>`<article class="proc" id="p-${p.id}"><div class="fig${MANIM[p.id]?' anim':''}" data-anim="${p.id}">${MANIM[p.id]?`<button type="button" class="playb" aria-label="Play the ${p.n} working animation">&#9654; See it work</button>`:''}${FIG[p.id]()}<small>${p.cap}</small></div><div><span class="tag">${p.g}</span><h3>${p.n}</h3><p>${p.sum}</p><h5>How it works</h5><ol>${li(p.steps)}</ol><h5>Typical parts</h5><p>${p.parts}</p><h5>Key points</h5><ul>${li(p.keys)}</ul></div></article>`).join(''))},
-{name:'Quality',desc:'Measure, inspect and prove the part is right.',html:()=>page('Quality','Inspection confirms the part matches the drawing before it ships. Each tool and test below has a labelled image.',
+{name:'Quality',desc:'Measure, inspect and prove the part is right.',html:()=>page('Quality','Inspection confirms the part matches the drawing before it ships. Each tool and test below has a labelled image. Tap an image to watch it work.',
  '<h3>Inspection flow</h3>'+wide(FIG.flowquality(),'Where inspection happens from material arrival to shipping.')+
- '<h3>Measuring tools</h3>'+jump(TOOLS.map(m=>['q-'+m.id,m.t]))+TOOLS.map(m=>mk(m,'q-')).join('')+
+ '<h3>Measuring tools</h3>'+jump(TOOLS.map(m=>['q-'+m.id,m.t]))+TOOLS.map(m=>mkA(m,'q-')).join('')+
  '<h3>Non-destructive testing and process control</h3>'+jump(NDT.map(m=>['q-'+m.id,m.t]))+
- NDT.map(m=>m.wide?`<article class="proc" id="q-${m.id}" style="grid-template-columns:1fr"><div class="fig" style="max-width:760px">${FIG[m.id]()}<small>${m.cap}</small></div><div><span class="tag">${m.tag}</span><h3>${m.t}</h3><p>${m.sum}</p>${sec('How it works','ol',m.how)}${sec('Where it is used','p',m.uses)}${sec('Key points','ul',m.keys)}</div></article>`:mk(m,'q-')).join('')+
+ NDT.map(m=>m.wide?`<article class="proc" id="q-${m.id}" style="grid-template-columns:1fr"><div class="fig anim" data-anim="${m.id}" style="max-width:760px"><button type="button" class="playb" aria-label="Play the ${m.t} working animation">&#9654; See it work</button>${FIG[m.id]()}<small>${m.cap}</small></div><div><span class="tag">${m.tag}</span><h3>${m.t}</h3><p>${m.sum}</p>${sec('How it works','ol',m.how)}${sec('Where it is used','p',m.uses)}${sec('Key points','ul',m.keys)}</div></article>`:mkA(m,'q-')).join('')+
  '<h3>Other tests</h3>'+cards([['Magnetic particle','Finds surface and near-surface cracks in magnetic steels.'],['Radiography','X-rays or gamma rays reveal internal voids and weld defects.'],['Roughness tester','A stylus traces the surface and reports Ra in µm.'],['Height gauge','Measures heights and scribes layout lines from a surface plate.']]))},
 {name:'Calculation',desc:'Gear ratios, cutting speeds, stress, shafts and beams.',html:()=>page('Calculation','Six working calculators. Each has a diagram that shows what the inputs mean.',
  CALCS.map(calcHtml).join('')+
