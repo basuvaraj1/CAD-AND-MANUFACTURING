@@ -130,6 +130,34 @@ details.qa .ans ul{margin-top:0}
 details.qa .tip{background:#fff6ea;border-left:3px solid var(--brass);padding:.45rem .75rem;border-radius:0 4px 4px 0}
 details.qa.pick{border-color:var(--brass);box-shadow:0 0 0 3px rgba(255,173,90,.4)}
 @media (max-width:820px){.proc{grid-template-columns:1fr}}
+.instbtn{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;background:var(--ink);color:#e8eef2;border:0;border-radius:6px;padding:.9rem 1.1rem}
+.instbtn:hover{box-shadow:0 0 0 3px rgba(255,173,90,.55)}
+.instbtn .ib-ic{flex:0 0 4.6rem;background:#f6f8f9;border-radius:4px;padding:.3rem}
+.instbtn .ib-ic svg{display:block;width:100%;height:auto}
+.instbtn b{display:block;font:600 1.7rem/1.1 'Barlow Condensed',sans-serif}
+.instbtn small{color:#9fb3c2;font-size:.92rem}
+.instbtn i{margin-left:auto;font-style:normal;font-size:2rem;color:var(--brass);transition:transform .2s}
+.instbtn[aria-expanded=true] i{transform:rotate(90deg)}
+.ichips button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#172033}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem}
+.icard[hidden]{display:none}
+.icard .ifig{display:block;width:100%;padding:0;border:0;background:none;margin-bottom:.6rem;cursor:zoom-in}
+.icard .ifig svg{display:block}
+.icard h4{margin-top:.4rem}
+.ilb{position:fixed;inset:0;z-index:60;background:rgba(7,16,30,.86);display:flex;overflow-y:auto;padding:1rem .6rem}
+.ilb[hidden]{display:none}
+.ilbin{background:var(--paper);border-radius:8px;max-width:56rem;width:100%;padding:1rem 1.1rem 1.4rem;margin:auto}
+.ilbbar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-bottom:.7rem}
+.ilbbar button{background:#fff;border:1px solid var(--line);border-radius:4px;padding:.45rem .8rem;color:var(--ink)}
+.ilbbar .ilbx{margin-left:auto;background:var(--brass);border-color:var(--brass);color:#172033}
+.ilbn{color:var(--steel);font-size:.9rem}
+.ilbfig svg{display:block}
+.ilb h3{font-size:1.9rem;margin:.5rem 0 .2rem}
+.ilbw{color:var(--steel);margin-bottom:.7rem}
+.ilbd{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1rem;font-size:.95rem}
+.ilbd dt{font-weight:500;color:var(--cobalt)}
+.ilbd dd{margin:0}
+@media (max-width:560px){.ilbd{grid-template-columns:1fr;gap:.1rem}.ilbd dt{margin-top:.5rem}.instbtn .ib-ic{flex-basis:3.4rem}}
 @media (prefers-reduced-motion:reduce){#intro{transition:none}html{scroll-behavior:auto}}
 .dg .nd{stroke:#c8501e;stroke-width:2.5;fill:none;stroke-linecap:round}
 .dg .red{fill:#e0453a}.dg .wh{fill:#fff}
@@ -2318,6 +2346,157 @@ const CPLAY=(()=>{
   return {set,start,stop,pause,ST};
 })();
 
+/* ================= Measuring instruments (Manufacturing slide) ================= */
+const INST=(()=>{
+  const rot=(cx,cy,len,w,ang,off=0)=>{const a=ang*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux,h=w/2;
+    const p=[[off,-h],[off+len,-h],[off+len,h],[off,h]].map(([s,t])=>`${(cx+ux*s+px*t).toFixed(1)},${(cy+uy*s+py*t).toFixed(1)}`);return p.join(' ')};
+  const ticks=(cx,cy,r1,r2,a1,a2,n,maj=5)=>`<path d="${Array.from({length:n+1},(_,i)=>{const a=(a1+(a2-a1)*i/n)*Math.PI/180,r=i%maj?r1:r1-4;return `M${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}L${(cx+r2*Math.cos(a)).toFixed(1)} ${(cy+r2*Math.sin(a)).toFixed(1)}`}).join('')}" class="o" style="stroke-width:.9"/>`;
+  const zig=(x1,x2,step,yc,yr)=>{const pts=[];for(let x=x1;x<=x2;x+=step)pts.push(`${x},${((x-120)/step)%2?yr:yc}`);return pts};
+  const F={
+  rule:()=>svg('Steel rule',R(30,92,360,40,'st')+`<path d="${Array.from({length:31},(_,i)=>`M${45+i*10} 92v${i%10?(i%5?7:11):16}`).join('')}" class="o" style="stroke-width:.9"/>`+
+    [0,1,2,3].map(i=>T2(45+i*100,122,i*10,'middle',10,600)).join('')+C(372,112,6,'air')+
+    L(46,100,60,40,'Zero end (datum face)')+L(150,98,170,66,'Graduations: 1 mm and 0.5 mm')+L(372,112,340,200,'Hang hole')+L(120,128,140,175,'Numbers every 10 mm (cm)')),
+  digital:()=>svg('Digital caliper',R(40,92,350,22,'st')+R(40,114,14,80,'st')+R(40,64,14,28,'st')+R(124,70,104,50,'br')+R(124,120,14,74,'br')+R(124,56,14,14,'br')+
+    R(134,78,64,24,'wh')+T2(166,96,'25.40','middle',15,600)+C(212,82,5,'dk')+C(212,104,5,'dk')+R(390,100,24,4,'dk')+C(176,112,6,'dk')+
+    R(54,140,70,40,'sky')+T2(89,163,'Part','middle',11,600)+
+    L(166,80,190,34,'LCD display (0.01 mm)')+L(212,82,262,52,'ON/OFF and ZERO')+L(176,112,250,150,'Thumb roller')+L(402,102,396,72,'Depth rod')+L(47,185,53,218,'Fixed jaw')+L(131,175,150,214,'Sliding jaw')),
+  insmic:()=>svg('Inside micrometer in a bore',R(30,40,40,150,'dk')+R(350,40,40,150,'dk')+R(70,104,12,12,'st')+R(82,106,118,8,'st')+R(200,98,66,24,'st')+
+    `<path d="${Array.from({length:9},(_,i)=>`M${206+i*7} 98v${i%2?4:7}`).join('')}" class="o" style="stroke-width:.9"/>`+R(266,94,54,32,'br')+`<path d="${Array.from({length:7},(_,i)=>`M${272+i*7} 94v32`).join('')}" class="o thin"/>`+R(320,104,30,12,'st')+
+    A(150,160,72,160)+A(270,160,348,160)+T2(210,164,'Bore size','middle',11,600)+
+    L(50,60,90,30,'Bore wall')+L(140,110,150,140,'Extension rod')+L(230,100,230,70,'Sleeve (mm)')+L(293,124,293,200,'Thimble (0.01 mm)')+L(76,110,120,200,'Contact point')),
+  depth:()=>svg('Depth micrometer on a slot',R(40,120,340,90,'sky')+R(180,120,60,62,'air')+Pa('M180 120V182H240V120','')+R(110,106,200,14,'st')+R(200,40,20,66,'st')+
+    `<path d="${Array.from({length:8},(_,i)=>`M200 ${50+i*7}h${i%2?4:7}`).join('')}" class="o" style="stroke-width:.9"/>`+R(195,16,30,24,'br')+R(206,120,8,62,'dk')+
+    A(270,130,270,180)+A(270,170,270,124)+T2(278,158,'Depth','start',11,600)+
+    L(296,113,318,98,'Base')+L(210,170,150,198,'Rod touches the bottom')+L(220,28,260,26,'Thimble')+L(214,70,262,62,'Sleeve (reads in reverse)')),
+  height:()=>svg('Vernier height gauge on a surface plate',R(20,200,380,14,'dk')+R(56,180,90,20,'dk')+R(92,24,18,156,'st')+
+    `<path d="${Array.from({length:15},(_,i)=>`M92 ${34+i*10}h${i%5?5:9}`).join('')}" class="o" style="stroke-width:.9"/>`+R(80,92,42,40,'br')+R(80,140,42,14,'br')+R(122,104,118,8,'st')+P('240,104 262,108 240,112')+R(250,112,100,88,'sky')+
+    L(101,40,150,30,'Beam with main scale')+L(116,100,170,70,'Slider with vernier (0.02 mm)')+L(200,108,232,86,'Scriber')+L(110,147,150,150,'Fine adjust')+L(120,190,150,178,'Heavy base')+L(300,207,330,222,'Surface plate')+L(320,160,370,140,'Part')),
+  dti:()=>svg('Dial test indicator (lever type)',C(170,86,44,'dk')+C(170,86,37,'air')+ticks(170,86,30,36,-90,270,50)+Pa('M170 86L188 62','nd')+C(170,86,4,'dk')+R(212,80,90,14,'st')+R(302,60,14,60,'dk')+
+    R(110,108,40,14,'st')+P(rot(112,116,62,4,130))+C(72,163,5,'red')+R(40,168,220,40,'sky')+
+    L(205,70,250,40,'Dial (0.01 or 0.002 mm)')+L(93,139,130,150,'Lever stylus')+L(72,163,60,140,'Ball tip')+L(260,87,280,140,'Dovetail to holder')+L(200,190,290,190,'Part')),
+  bore:()=>svg('Dial bore gauge in a bore',C(208,40,26,'dk')+C(208,40,21,'air')+ticks(208,40,16,20,-90,270,40)+Pa('M208 40L218 27','nd')+R(200,66,16,94,'dk')+
+    R(110,140,40,70,'dk')+R(266,140,40,70,'dk')+R(166,160,84,22,'st')+R(150,165,16,12,'st')+R(250,165,16,12,'br')+
+    RA(208,170,70,-155,-125)+
+    L(230,40,290,30,'Dial indicator')+L(208,110,260,100,'Handle')+L(158,171,150,215,'Fixed anvil')+L(258,171,316,130,'Moving plunger')+L(290,200,320,212,'Bore wall')),
+  feeler:()=>{const ang=[-30,-24,-18,-12,-6,0],th=['1.00','0.50','0.30','0.20','0.10','0.05'];
+    return svg('Feeler gauge set',ang.map((a,i)=>P(rot(90,150,235,22,a),i%2?'st':'wh')+`<text x="0" y="0" transform="translate(${(90+Math.cos(a*Math.PI/180)*205).toFixed(1)} ${(154+Math.sin(a*Math.PI/180)*205).toFixed(1)}) rotate(${a})" text-anchor="middle" style="font-size:10px;font-weight:600">${th[i]}</text>`).join('')+
+      R(50,132,80,36,'dk')+C(90,150,6,'br')+
+      L(239,134,250,195,'Leaves, thickness in mm')+L(90,150,80,200,'Pivot screw')+L(115,140,150,205,'Case'))},
+  pitch:()=>{const top=zig(60,360,10,140,150),leaf=zig(120,320,10,140,150);
+    return svg('Thread pitch gauge on a bolt',R(132,84,190,10,'st')+R(126,90,196,8,'wh')+P(top.concat(['360,200','60,200']).join(' '),'st')+P(['120,96','320,96'].concat(leaf.reverse()).join(' '),'br')+
+      T2(220,124,'1.5','middle',14,600)+
+      L(140,104,150,40,'Leaf with thread form')+L(236,118,270,64,'Pitch in mm')+L(330,180,300,218,'Bolt thread')+L(200,145,180,218,'Teeth must sit fully'))},
+  radius:()=>svg('Radius gauge leaves',C(105,170,30,'sky')+Pa('M65 60H145V170H135A30 30 0 0 0 75 170H65Z','br')+T2(105,110,'R6','middle',13,600)+
+    Pa('M230 80H270V145A25 25 0 0 0 295 170H390V200H230Z','sky')+Pa('M312.7 162.7L390.5 84.9L355.1 49.5L277.3 127.3A25 25 0 0 0 312.7 162.7Z','st')+`<text transform="translate(338 102) rotate(-45)" text-anchor="middle" style="font-size:13px;font-weight:600">R5</text>`+
+    L(140,70,170,40,'Concave leaf')+L(120,195,140,222,'Round bar')+L(360,62,330,30,'Convex leaf')+L(300,190,320,222,'Inside fillet')),
+  slip:()=>svg('Slip gauges wrung into a stack',Iso(80,140,100,50,26)+Iso(80,115,100,25,26)+Iso(80,103,100,12,26)+Iso(80,95,100,8,26)+
+    T2(130,170,'40','middle',12,600)+T2(130,132,'20','middle',11,600)+T2(130,113,'1.5','middle',9,600)+
+    R(250,120,150,70,'dk')+[0,1,2,3,4,5,6].map(i=>R(260+i*19,130,13,i%3?24:40,'st')).join('')+R(252,172,146,12,'st')+
+    T2(130,212,'40 + 20 + 1.5 + 1.005 = 62.505 mm','middle',11,600)+
+    L(170,99,220,70,'Top block 1.005')+L(85,125,100,40,'Blocks wrung together')+L(390,125,380,100,'Box set M87 / M112')),
+  plate:()=>svg('Surface plate with a part and dial stand',R(92,150,16,60,'dk')+R(292,150,16,60,'dk')+R(70,196,260,10,'dk')+Iso(70,120,260,30,30,'dk')+
+    R(120,90,70,30,'sky')+R(230,106,50,14,'dk')+R(250,40,8,66,'st')+R(214,40,44,8,'st')+Dial(210,100)+
+    L(200,145,200,222,'Granite or cast iron plate')+L(150,100,120,60,'Part')+L(254,60,300,44,'Dial on a stand')+L(300,180,340,200,'Stand')),
+  straight:()=>svg('Straight edge on a surface',Pa('M40 210V132Q210 150 380 132V210Z','sky')+R(50,104,320,28,'st')+P('50,104 70,96 350,96 370,104')+
+    `<path d="M120 132V140M160 132V142M200 132V143M240 132V143M280 132V141" style="stroke:#ffd54a;stroke-width:3"/>`+P(rot(210,140,90,3,8,0),'br')+
+    L(330,112,300,70,'Straight edge')+L(160,139,170,185,'Light gap shows the error')+L(296,151,310,175,'Feeler leaf')+L(60,190,70,222,'Surface under test')),
+  square:()=>svg('Try square on a part',R(40,40,30,150,'dk')+R(70,40,220,16,'st')+C(55,90,4,'br')+C(55,140,4,'br')+R(70,56,140,134,'sky')+
+    RA(70,56,34,90,0)+T2(100,96,'90°','middle',12,600)+
+    L(55,170,100,215,'Stock on the reference face')+L(240,48,300,80,'Blade')+L(160,140,250,150,'Part')+L(210,60,280,110,'Look for a light gap')),
+  bevel:()=>{const b=rot(220,140,320,14,-30,-160);
+    return svg('Universal bevel protractor',R(100,150,220,22,'dk')+C(220,140,46,'st')+C(220,140,36,'air')+ticks(220,140,28,36,-180,0,18,3)+P(b,'st')+C(220,140,6,'dk')+R(184,104,60,10,'br')+
+      RA(220,140,60,0,-30)+T2(292,128,'θ','middle',13,600)+
+      L(130,161,100,200,'Stock')+L(330,77,360,40,'Blade')+L(194,125,150,110,'Main scale (degrees)')+L(200,109,160,80,'Vernier (5 minutes)')+L(220,140,180,212,'Lock nut'))},
+  sine:()=>{const p1=[110,188],p2=[320,133],dx=p2[0]-p1[0],dy=p2[1]-p1[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,nx=uy,ny=-ux,
+      pt=(b,s,t)=>`${(b[0]+ux*s+nx*t).toFixed(1)},${(b[1]+uy*s+ny*t).toFixed(1)}`;
+    return svg('Sine bar set to an angle',R(20,195,380,15,'dk')+R(300,140,40,55,'br')+Ln(300,158,340,158)+Ln(300,176,340,176)+
+      P([pt(p1,-26,7),pt(p2,26,7),pt(p2,26,24),pt(p1,-26,24)].join(' '))+C(p1[0],p1[1],7,'dk')+C(p2[0],p2[1],7,'dk')+P([pt(p1,90,24),pt(p1,160,24),pt(p1,160,48),pt(p1,90,48)].join(' '),'sky')+
+      Ln(40,188,180,188,'thin')+T2(150,184,'θ','middle',13,600)+
+      L(210,148,190,110,'Sine bar (L = 100 or 200 mm)')+L(110,188,70,160,'Roller')+L(320,190,330,222,'Slip gauges')+L(150,203,170,222,'Surface plate')+T2(330,40,'sin θ = h ÷ L','middle',12,600))},
+  rough:()=>svg('Surface roughness tester',R(30,160,370,50,'sky')+Pa('M30 160'+Array.from({length:37},(_,i)=>`L${40+i*10} ${i%2?156:162}`).join(''),'')+R(50,84,140,66,'st')+R(66,94,84,30,'wh')+T2(108,114,'Ra 0.8 µm','middle',12,600)+C(170,104,5,'dk')+C(170,124,5,'dk')+
+    R(190,112,60,14,'dk')+R(250,116,80,8,'st')+Ln(326,124,328,156)+A(320,90,260,90)+
+    L(108,100,120,40,'Ra display')+L(220,116,220,60,'Drive unit')+L(290,120,300,60,'Pickup')+L(327,152,290,195,'Diamond stylus')+T2(290,84,'Traverse','middle',10,600)),
+  tacho:()=>svg('Laser tachometer reading a shaft',R(50,70,120,70,'dk')+R(64,82,76,30,'wh')+T2(102,102,'1450 rpm','middle',12,600)+R(86,140,40,60,'dk')+
+    `<path d="M170 100L322 92" style="stroke:#e0453a;stroke-width:2;stroke-dasharray:6 4"/>`+C(330,100,48,'st')+C(330,100,14,'dk')+R(320,86,12,10,'yel')+RA(330,100,62,-60,20)+
+    L(102,108,150,160,'Reading in rpm')+L(240,96,230,60,'Laser beam')+L(326,91,300,30,'Reflective tape')+L(350,130,300,205,'Rotating shaft')+L(106,180,60,212,'Handle')),
+  irtemp:()=>svg('Infrared thermometer on a hot surface',P('60,80 200,80 210,92 210,112 120,112 108,176 78,176 90,112 60,112','dk')+R(70,88,60,18,'wh')+T2(100,101,'215 °C','middle',11,600)+P('110,112 118,112 114,132 108,128','br')+
+    P('210,94 340,62 340,148 210,110','gas')+R(340,50,40,110,'hot')+
+    L(100,90,80,50,'Display')+L(210,100,240,40,'Lens')+L(280,110,250,190,'Spot grows with distance (D:S ratio)')+L(360,120,330,205,'Hot surface')+L(114,124,50,150,'Trigger')),
+  pressure:()=>{const n=10;
+    return svg('Bourdon tube pressure gauge',C(170,100,72,'dk')+C(170,100,63,'wh')+ticks(170,100,52,60,135,405,50)+
+      Array.from({length:n+1},(_,i)=>{const a=(135+27*i)*Math.PI/180;return T2((170+42*Math.cos(a)).toFixed(1),(104+42*Math.sin(a)).toFixed(1),i,'middle',10,600)}).join('')+
+      `<path d="M157 122.5A26 26 0 1 1 186.7 119.9" style="fill:none;stroke:#9fb3c2;stroke-width:5;stroke-dasharray:6 4"/>`+Pa('M170 100L136 64','nd')+C(170,100,5,'dk')+T2(170,150,'bar','middle',11,600)+
+      R(160,172,20,14,'br')+R(164,186,12,26,'st')+
+      L(222,60,290,40,'Scale in bar')+L(150,79,110,30,'Needle')+L(186,120,270,150,'Bourdon tube inside')+L(170,180,230,190,'Hex for spanner')+L(170,205,120,214,'Thread to the pipe'))},
+  torque:()=>svg('Click-type torque wrench',C(70,115,22,'st')+R(63,108,14,14,'dk')+R(90,105,240,20,'st')+`<path d="${Array.from({length:11},(_,i)=>`M${250+i*7} 105v${i%5?5:9}`).join('')}" class="o" style="stroke-width:.9"/>`+
+    R(330,101,64,28,'dk')+R(394,106,14,18,'br')+RA(70,115,36,200,320)+
+    L(70,115,90,170,'Square drive')+L(70,96,90,40,'Ratchet head')+L(270,110,250,60,'Scale in N·m')+L(360,128,330,180,'Handle: turn to set')+L(401,116,380,70,'Lock')+T2(210,212,'It clicks when the set torque is reached','middle',11,600)),
+  scale:()=>svg('Platform scale with load cell',R(150,64,80,46,'sky')+A(190,20,190,60)+R(80,110,220,16,'st')+R(140,126,100,22,'br')+R(150,132,16,10,'wh')+R(210,132,16,10,'wh')+R(70,148,240,40,'dk')+
+    Pa('M310 160C330 160 340 150 340 140','')+R(312,96,96,44,'wh')+T2(360,123,'12.50 kg','middle',13,600)+
+    L(110,118,80,90,'Platform')+L(158,137,110,206,'Strain gauges')+L(230,137,260,206,'Load cell')+L(360,100,350,60,'Display with TARE')+L(290,175,330,206,'Base'))
+  };
+  const G=['Length and depth','Comparators','Fixed gauges','Reference, angle and surface','Workshop and machine checks'];
+  const I=[
+  {id:'rule',g:0,n:'Steel rule',f:F.rule,what:'Quick lengths and marking out where 0.5 mm is close enough.',range:'150, 300, 600 and 1000 mm',lc:'0.5 mm',use:'Put the zero end against a firm face, or measure from the 10 mm mark if the end is worn. Look straight down at the mark.',tip:'Looking at the scale from an angle (parallax) adds error.'},
+  {id:'caliper',g:0,n:'Vernier caliper',f:()=>FIG.caliper(),what:'Outside, inside, step and depth sizes with one tool.',range:'0 to 150, 200 or 300 mm',lc:'0.02 mm (also 0.05 mm)',use:'Reading = main scale reading + (matching vernier line × least count). Close the jaws first and check the zero.',tip:'Measure near the root of the jaws, not at the tips, and do not force the slider.'},
+  {id:'digital',g:0,n:'Digital caliper',f:F.digital,what:'The same jobs as a vernier caliper, read straight from a display.',range:'0 to 150, 200 or 300 mm',lc:'0.01 mm resolution',use:'Clean the jaws, close them, press ZERO, then measure. Switch mm or inch as needed.',tip:'A resolution of 0.01 mm is not an accuracy of 0.01 mm. A weak battery gives jumpy readings.'},
+  {id:'micro',g:0,n:'Outside micrometer',f:()=>FIG.micro(),what:'Precise outside diameters and thicknesses.',range:'0 to 25 mm, then 25 to 50 mm and so on in 25 mm steps',lc:'0.01 mm (0.5 mm pitch ÷ 50 thimble lines). Vernier type 0.001 mm.',use:'Reading = sleeve reading + (thimble line × 0.01 mm). Close with the ratchet so the pressure is the same every time.',tip:'Check the zero with the setting standard and hold it by the frame pad, as hand heat makes it grow.'},
+  {id:'insmic',g:0,n:'Inside micrometer',f:F.insmic,what:'Large bores and the distance between two inside faces.',range:'Tubular type from about 50 mm upward with extension rods. Caliper type 5 to 30 mm.',lc:'0.01 mm',use:'Hold one end still and swing the other across the bore to find the largest reading, then rock it along the axis to find the smallest.',tip:'Add up the rod length and the head reading carefully, and check the setting with a ring gauge or micrometer.'},
+  {id:'depth',g:0,n:'Depth gauge / depth micrometer',f:F.depth,what:'Depths of holes, slots, steps and recesses.',range:'0 to 25 mm per rod, with rods to 150 or 300 mm',lc:'Depth micrometer 0.01 mm. Vernier depth gauge 0.02 mm.',use:'Press the base flat on the top face and lower the rod until it just touches the bottom. Use the ratchet.',tip:'The depth micrometer sleeve reads in reverse, so the numbers grow as the rod goes down.'},
+  {id:'height',g:0,n:'Vernier height gauge',f:F.height,what:'Heights from a surface plate, and scribing layout lines.',range:'0 to 300, 600 or 1000 mm',lc:'0.02 mm vernier, 0.01 mm digital',use:'Set the zero on the surface plate, raise the scriber to the size, lock, then scribe or measure.',tip:'Keep the base and the plate clean, and slide the gauge on the plate, never lift and drop it.'},
+  {id:'dial',g:1,n:'Dial indicator',f:()=>FIG.dial(),what:'Small movements: runout, flatness, height differences and machine alignment.',range:'Plunger travel usually 10 mm',lc:'0.01 mm per mark (also 0.001 mm)',use:'Fix it on a magnetic stand, preload the plunger a little, turn the bezel to zero, then move the part.',tip:'Keep the plunger square to the surface, or the reading is wrong.'},
+  {id:'dti',g:1,n:'Dial test indicator',f:F.dti,what:'Runout and alignment in tight places, such as centring a part in a lathe chuck.',range:'About ±0.4 mm',lc:'0.01 or 0.002 mm',use:'Set the lever nearly parallel to the surface, touch on, zero the dial and turn the part slowly.',tip:'A steep lever angle reads low (cosine error). Use it to compare, not to measure size.'},
+  {id:'bore',g:1,n:'Dial bore gauge',f:F.bore,what:'Bore diameter, taper and ovality, compared with a set size.',range:'Sets such as 18 to 35, 35 to 60 and 50 to 160 mm',lc:'0.01 or 0.001 mm',use:'Set zero in a ring gauge or on a micrometer, put it in the bore and rock it gently. The smallest reading is the true diameter.',tip:'Check at the top, middle and bottom of the bore, in two directions, to find taper and ovality.'},
+  {id:'feeler',g:2,n:'Feeler gauge',f:F.feeler,what:'Small gaps such as valve clearance, tool setting and fit-up gaps.',range:'Leaves from about 0.03 to 1.00 mm',lc:'Fixed sizes, combine leaves for other values',use:'Slide the leaf into the gap. The right size goes in with a slight drag.',tip:'Do not force or bend the leaves, and wipe them with a little oil to stop rust.'},
+  {id:'pitch',g:2,n:'Thread pitch gauge',f:F.pitch,what:'Which pitch a thread has, metric or inch.',range:'Metric 0.25 to 6 mm pitch. 55° and 60° sets.',lc:'Fixed sizes',use:'Try leaves along the thread until one sits in the full length with no light between the teeth.',tip:'Check over several threads, because close pitches like 1.25 and 1.5 look the same on one tooth.'},
+  {id:'radius',g:2,n:'Radius gauge',f:F.radius,what:'Fillets and rounded edges, inside and outside.',range:'Sets of 1 to 7 mm, 7.5 to 15 mm and 15.5 to 25 mm',lc:'Fixed sizes',use:'Use a concave leaf on outside rounds and a convex leaf in inside fillets. Hold it square and look for light.',tip:'Hold the part against a light background so small gaps show.'},
+  {id:'slip',g:2,n:'Slip gauges (gauge blocks)',f:F.slip,what:'Exact reference lengths for setting and calibrating other instruments.',range:'Sets such as M87 and M112, grades 00, 0, 1 and 2',lc:'Sizes down to 0.001 mm steps',use:'Build the size from the fewest blocks, starting with the smallest decimal, and wring them together.',tip:'Handle them with gloves or tweezers, clean them, and oil them before putting them away.'},
+  {id:'gauge',g:2,n:'Plug and ring gauges (go / no-go)',f:()=>FIG.gauge(),what:'Whether a hole or shaft is inside its tolerance, without reading a number.',range:'One gauge for each size and tolerance',lc:'None, the result is pass or fail',use:'The GO end must enter, the NO GO end must not. Ring gauges do the same for shafts.',tip:'GO ends wear with use, so check gauges on a schedule.'},
+  {id:'plate',g:3,n:'Surface plate',f:F.plate,what:'A flat reference surface for marking out and inspection.',range:'Common sizes from 300 × 300 mm up to 2000 × 1000 mm',lc:'Not a measuring tool, flatness grades 00, 0, 1 and 2',use:'Rest the part and the height gauge or dial stand on it, and measure from it as the datum.',tip:'Keep it covered, use the whole area evenly, and never hammer on it.'},
+  {id:'straight',g:3,n:'Straight edge',f:F.straight,what:'Straightness and flatness of beds, slideways and faces.',range:'Lengths from about 100 mm to 2 m',lc:'Measure the gap with a feeler gauge',use:'Lay the edge on the surface and look for light underneath, then size the gap with a feeler leaf.',tip:'Support a long straight edge at its two marked points so it does not sag.'},
+  {id:'square',g:3,n:'Try square',f:F.square,what:'Whether two faces are at 90°.',range:'Blades from about 75 to 300 mm',lc:'A light gap shows the error',use:'Hold the stock firmly on the reference face, slide the blade down onto the other face and look for light.',tip:'Check the square itself now and then by drawing a line, flipping it over and drawing again.'},
+  {id:'bevel',g:3,n:'Bevel protractor',f:F.bevel,what:'Any angle between two faces.',range:'0° to 360° (four quadrants of 90°)',lc:'5 minutes (0° 5′)',use:'Set the stock on one face, swing the blade onto the other, lock it and read degrees plus the vernier minutes.',tip:'Note which quadrant you are in, or you may read 180° minus the angle.'},
+  {id:'sine',g:3,n:'Sine bar',f:F.sine,what:'Setting or checking an exact angle with slip gauges.',range:'Roller centres of 100 or 200 mm',lc:'Set by the slip gauge height',use:'Work out h = L × sin θ, build h with slip gauges under one roller, then check the part with a dial.',tip:'It is most accurate below about 45°, and the rollers and plate must be clean.'},
+  {id:'rough',g:3,n:'Surface roughness tester',f:F.rough,what:'Surface finish as Ra and other values.',range:'Ra about 0.05 to 40 µm',lc:'0.01 µm',use:'Set the stylus across the lay of the machining marks, pick the cut-off (often 0.8 mm), and start the trace.',tip:'Check it on the reference specimen before use, and keep the stylus away from knocks.'},
+  {id:'tacho',g:4,n:'Tachometer',f:F.tacho,what:'Speed of spindles, shafts, pulleys and motors in rpm.',range:'Laser types about 2.5 to 99,999 rpm',lc:'0.1 to 1 rpm',use:'Stick reflective tape on the shaft, aim the beam at it and hold steady until the reading settles. Contact types touch the shaft centre.',tip:'Keep hands and loose clothes clear of rotating parts.'},
+  {id:'irtemp',g:4,n:'Infrared thermometer',f:F.irtemp,what:'Surface temperature without touching, such as moulds, bearings, motors and heaters.',range:'About −50 to 550 °C, more for pyrometers',lc:'0.1 °C display',use:'Get close enough that the spot is smaller than the target, set the emissivity and pull the trigger.',tip:'Shiny metal reads low. Put tape or paint on it, or set a lower emissivity.'},
+  {id:'pressure',g:4,n:'Pressure gauge',f:F.pressure,what:'Air, oil and water pressure in pneumatic and hydraulic circuits.',range:'Pick a range so the working pressure sits in the middle of the dial',lc:'Depends on the dial, often 0.1 or 0.2 bar',use:'Fit it with the right thread and seal, read with your eye level with the needle.',tip:'Use a glycerine-filled gauge or a snubber where the pressure pulses, as on hydraulic pumps.'},
+  {id:'torque',g:4,n:'Torque wrench',f:F.torque,what:'Tightening bolts to a set torque.',range:'Sizes such as 5 to 25, 20 to 100 and 40 to 200 N·m',lc:'Marks every 0.5 to 1 N·m on the scale',use:'Set the torque, pull smoothly on the handle at right angles until it clicks, then stop.',tip:'Wind it back to its lowest setting after use, and never use it to loosen bolts.'},
+  {id:'scale',g:4,n:'Weighing scale and load cell',f:F.scale,what:'Mass of parts and material, and force or load in fixtures and tests.',range:'From grams up to many tonnes',lc:'Depends on the scale, such as 1 g or 10 g',use:'Place the scale level, press TARE with the empty container on it, then add the load in the centre.',tip:'Do not drop loads or go over the capacity, as the load cell can be damaged.'}
+  ];
+  const card=(m,k)=>`<div class="tool icard" data-g="${m.g}"><button type="button" class="ifig" data-ik="${k}" aria-label="Open the ${m.n} picture">${m.f()}</button><span class="tag">${G[m.g]}</span><h4>${m.n}</h4><p>${m.what}</p></div>`;
+  const html=()=>'<h3 id="instruments">Instruments</h3><button type="button" class="instbtn" id="instBtn" aria-expanded="false" aria-controls="instGal">'+
+    `<span class="ib-ic"><svg viewBox="0 0 80 48" aria-hidden="true"><rect x="4" y="16" width="72" height="7" rx="1" fill="#b9c6cf"/><rect x="4" y="23" width="5" height="20" fill="#b9c6cf"/><rect x="4" y="6" width="5" height="10" fill="#b9c6cf"/><rect x="26" y="12" width="20" height="14" rx="2" fill="#ffad5a"/><rect x="26" y="26" width="5" height="17" fill="#ffad5a"/><rect x="26" y="4" width="5" height="8" fill="#ffad5a"/><path d="M12 16v3M16 16v3M20 16v4M24 16v3M50 16v3M54 16v3M58 16v4M62 16v3M66 16v3M70 16v4" stroke="#14222e"/></svg></span><span><b>Instruments</b><small>${I.length} mechanical measuring instruments with pictures. Tap to open.</small></span><i aria-hidden="true">›</i></button>`+
+    '<div id="instGal" hidden><p class="sub" style="margin-top:.8rem">Tap a picture to see it large, with the range, least count, how to use it and a tip.</p><div class="flow ichips" role="group" aria-label="Filter instruments"><button type="button" data-ig="all" aria-pressed="true">All</button>'+
+    G.map((g,i)=>`<button type="button" data-ig="${i}" aria-pressed="false">${g}</button>`).join('')+'</div><div class="igrid">'+I.map(card).join('')+'</div></div>';
+  let cur=-1,lastFocus=null;
+  function box(){let b=document.getElementById('instLb');if(b)return b;
+    document.body.insertAdjacentHTML('beforeend','<div id="instLb" class="ilb" role="dialog" aria-modal="true" aria-labelledby="ilbT" hidden><div class="ilbin"><div class="ilbbar"><button type="button" data-il="prev" aria-label="Previous instrument">‹ Prev</button><span class="ilbn"></span><button type="button" data-il="next" aria-label="Next instrument">Next ›</button><button type="button" data-il="close" class="ilbx" aria-label="Close">✕ Close</button></div><div class="ilbfig"></div><span class="tag ilbg"></span><h3 id="ilbT"></h3><p class="ilbw"></p><dl class="ilbd"></dl></div></div>');
+    b=document.getElementById('instLb');
+    b.addEventListener('click',e=>{const x=e.target.closest('[data-il]');if(x){const a=x.dataset.il;if(a==='close')close();else step(a==='next'?1:-1);return}if(e.target===b)close()});
+    return b}
+  function vis(){return [...document.querySelectorAll('#instGal .icard')].filter(c=>!c.hidden).map(c=>+c.querySelector('.ifig').dataset.ik)}
+  function show(k){const b=box(),m=I[k];cur=k;const v=vis(),p=v.indexOf(k);
+    b.querySelector('.ilbfig').innerHTML=m.f();b.querySelector('.ilbg').textContent=G[m.g];b.querySelector('#ilbT').textContent=m.n;b.querySelector('.ilbw').textContent=m.what;
+    b.querySelector('.ilbn').textContent=(p+1)+' of '+v.length;
+    b.querySelector('.ilbd').innerHTML=[['Range',m.range],['Least count',m.lc],['How to use it',m.use],['Tip',m.tip]].map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('');
+    if(b.hidden){lastFocus=document.activeElement;b.hidden=false;b.querySelector('.ilbx').focus()}}
+  function step(d){const v=vis();if(!v.length)return;let p=v.indexOf(cur);p=(p+d+v.length)%v.length;show(v[p])}
+  function close(){const b=document.getElementById('instLb');if(!b||b.hidden)return;b.hidden=true;cur=-1;if(lastFocus&&lastFocus.isConnected)lastFocus.focus()}
+  function isOpen(){const b=document.getElementById('instLb');return !!(b&&!b.hidden)}
+  function wire(root){root.addEventListener('click',e=>{
+      const t=e.target.closest('#instBtn');if(t){const g=document.getElementById('instGal'),o=g.hidden;g.hidden=!o;t.setAttribute('aria-expanded',o);if(o)g.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+      const c=e.target.closest('[data-ig]');if(c){const v=c.dataset.ig;c.parentNode.querySelectorAll('[data-ig]').forEach(x=>x.setAttribute('aria-pressed',x===c));
+        document.querySelectorAll('#instGal .icard').forEach(x=>x.hidden=!(v==='all'||x.dataset.g===v));return}
+      const f=e.target.closest('.ifig');if(f)show(+f.dataset.ik)});
+    addEventListener('keydown',e=>{if(!isOpen())return;
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}
+      else if(e.key==='ArrowRight'){e.stopImmediatePropagation();step(1)}else if(e.key==='ArrowLeft'){e.stopImmediatePropagation();step(-1)}
+      else if(e.key==='Tab'){const f=[...document.querySelectorAll('#instLb button')],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}},true)}
+  return {I,G,html,wire,show,close,isOpen};
+})();
+INST.wire($('dBody'));
+
 const SLIDES=[
 {name:'Design',desc:'Design process, machine families, machine concepts and elements.',html:()=>page('Design','How a machine idea becomes a design a shop can build: the process, the families of machines, and the parts they are made from.',
  '<h3>Design process</h3>'+wide(FIG.flowdesign(),'The seven stages of mechanical design. A failed check sends the design back to the model.')+
@@ -2329,8 +2508,8 @@ const SLIDES=[
  '<h3>Machine concepts</h3><p class="sub">Eight complete machines with a labelled concept image, how each works, its main parts and what to check when designing it. Tap an image to watch the machine work.</p>'+jump(MACH.map(m=>['m-'+m.id,m.t]))+MACH.map(m=>mkA(m,'m-')).join('')+
  '<h3>Machine elements and mechanisms</h3><p class="sub">The building blocks inside every machine.</p>'+jump(ELEM.map(m=>['e-'+m.id,m.t]))+ELEM.map(m=>mk(m,'e-')).join('')+
  '<h3>Design for manufacturing</h3>'+cards([['Castings','Use draft angles and keep wall thickness even. Add generous fillets at corners.'],['Machined parts','Use inside radii that match standard cutters and avoid deep, narrow pockets.'],['Sheet metal','Keep bend radius near the thickness and holes away from bend lines.'],['Tolerances','Tighten only where function needs it. Every extra decimal place adds cost.']]))},
-{name:'Manufacturing',desc:'How raw metal becomes a finished part, process by process.',html:()=>page('Manufacturing','The complete route from raw material to finished part. Each process has a labelled diagram, the steps, typical parts and key points. Tap a process image to watch it work.',
- '<h3>Process map</h3><div class="flow"><span>Raw material</span><i>›</i><span>Primary shaping</span><i>›</i><span>Machining</span><i>›</i><span>Joining</span><i>›</i><span>Heat treatment</span><i>›</i><span>Finishing</span><i>›</i><span>Inspection</span><i>›</i><span>Assembly</span></div>'+
+{name:'Manufacturing',desc:'How raw metal becomes a finished part, process by process, and the instruments that measure it.',html:()=>page('Manufacturing','The complete route from raw material to finished part. Each process has a labelled diagram, the steps, typical parts and key points. Tap a process image to watch it work. Open Instruments to see the measuring instruments used in the shop.',
+ INST.html()+'<h3>Process map</h3><div class="flow"><span>Raw material</span><i>›</i><span>Primary shaping</span><i>›</i><span>Machining</span><i>›</i><span>Joining</span><i>›</i><span>Heat treatment</span><i>›</i><span>Finishing</span><i>›</i><span>Inspection</span><i>›</i><span>Assembly</span></div>'+
  '<p class="lead" style="margin:.2rem 0 .6rem">Jump to a process:</p><div class="flow">'+PROC.map(p=>`<button data-go="p-${p.id}">${p.n}</button>`).join('')+'</div>'+
  '<h3>Example route: a stepped shaft</h3><div class="flow"><span>Bar stock</span><i>›</i><span>Turning</span><i>›</i><span>Milling a keyway</span><i>›</i><span>Drilling a cross hole</span><i>›</i><span>Heat treatment</span><i>›</i><span>Grinding</span><i>›</i><span>Inspection</span></div>'+
  PROC.map(p=>`<article class="proc" id="p-${p.id}"><div class="fig${MANIM[p.id]?' anim':''}" data-anim="${p.id}">${MANIM[p.id]?`<button type="button" class="playb" aria-label="Play the ${p.n} working animation">&#9654; See it work</button>`:''}${FIG[p.id]()}<small>${p.cap}</small></div><div><span class="tag">${p.g}</span><h3>${p.n}</h3><p>${p.sum}</p><h5>How it works</h5><ol>${li(p.steps)}</ol><h5>Typical parts</h5><p>${p.parts}</p><h5>Key points</h5><ul>${li(p.keys)}</ul></div></article>`).join(''))},
