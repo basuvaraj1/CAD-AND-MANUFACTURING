@@ -1111,15 +1111,15 @@ const CALCS=[
   const fr=mill?v.fz*v.z:v.f,F=fr*v.N;return{fr,F,T:v.L/F*60}},
  o:(v,r)=>{const t=Math.round(r.T),tt=r.T<60?f1(r.T,1)+' s':Math.floor(t/60)+' min '+(t%60)+' s';return(v.m==='mill'?[['Feed per revolution = fz × z',f1(r.fr,2)+' mm/rev'],['Table feed F = fz × z × N',f1(r.F,0)+' mm/min']]:[['Feed rate F = f × N',f1(r.F,0)+' mm/min']]).concat([['Time for the cut = L ÷ F',tt+(v.m==='drill'?' <small>add the drill point and the approach to L</small>':'')]])}},
 {id:'gr',s:'Gear train',t:'Gear train',fig:'cgear',cap:'A gear pair: speed falls and torque rises by the ratio.',f:[['n1','Driver gear teeth N1',20],['n2','Driven gear teeth N2',30],['rpm','Input speed (rpm)',1200],['tq','Input torque (N·m)',10]],
- o:v=>{if(!(v.n1>0&&v.n2>0))return null;const r=v.n2/v.n1;return[['Gear ratio i = N2 ÷ N1',r.toFixed(2)+' : 1'],['Output speed',f1(v.rpm/r,0)+' rpm'],['Output torque (no losses)',f1(v.tq*r)+' N·m'],['Rotation','Opposite direction']]}},
+ o:v=>{if(!(v.n1>0&&v.n2>0))return 'Enter the number of teeth on both gears, above 0.';if(!(v.rpm>=0&&v.tq>=0))return 'Enter a speed and a torque of 0 or more.';const r=v.n2/v.n1;return[['Gear ratio i = N2 ÷ N1',r.toFixed(2)+' : 1'],['Output speed',f1(v.rpm/r,0)+' rpm'],['Output torque (no losses)',f1(v.tq*r)+' N·m'],['Rotation','Opposite direction']]}},
 {id:'st',s:'Stress',t:'Stress, strain and factor of safety',fig:'cstress',cap:'Round bar in tension.',f:[['F','Axial force F (N)',20000],['d','Bar diameter d (mm)',20],['L','Length L (mm)',500],['E','Young\'s modulus E (GPa)',200],['sy','Yield strength (MPa)',250]],
- o:v=>{if(!(v.d>0&&v.E>0))return null;const A=Math.PI*v.d*v.d/4,s=v.F/A;return[['Area A = π d² ÷ 4',f1(A)+' mm²'],['Stress σ = F ÷ A',f1(s)+' MPa'],['Elongation δ = σ L ÷ E',(s*v.L/(v.E*1000)).toFixed(3)+' mm'],['Factor of safety = yield ÷ σ',s>0?f1(v.sy/s,2):'–']]}},
+ o:v=>{if(!(v.d>0&&v.L>0))return 'Enter a bar diameter and a length above 0.';if(!(v.E>0&&v.sy>0))return 'Enter a Young\'s modulus and a yield strength above 0.';if(!(v.F>=0))return 'Enter an axial force of 0 or more.';const A=Math.PI*v.d*v.d/4,s=v.F/A;return[['Area A = π d² ÷ 4',f1(A)+' mm²'],['Stress σ = F ÷ A',f1(s)+' MPa'],['Elongation δ = σ L ÷ E',(s*v.L/(v.E*1000)).toFixed(3)+' mm'],['Factor of safety = yield ÷ σ',s>0?f1(v.sy/s,2):'–']]}},
 {id:'sh',s:'Shaft',t:'Shaft torque and minimum diameter',fig:'cshaft',cap:'Motor driving a load through a shaft.',f:[['P','Power P (kW)',7.5],['N','Speed N (rpm)',1440],['tau','Allowable shear stress (MPa)',40]],
- o:v=>{if(!(v.N>0&&v.tau>0))return null;const T=9549*v.P/v.N,d=Math.cbrt(16*T*1000/(Math.PI*v.tau));return[['Torque T = 9549 × P ÷ N',f1(T)+' N·m'],['Minimum diameter (torsion only)',f1(d)+' mm'],['Next step','Round up to a standard size']]}},
+ o:v=>{if(!(v.P>0&&v.N>0))return 'Enter a power and a speed above 0.';if(!(v.tau>0))return 'Enter an allowable shear stress above 0.';const T=9549*v.P/v.N,d=Math.cbrt(16*T*1000/(Math.PI*v.tau));return[['Torque T = 9549 × P ÷ N',f1(T)+' N·m'],['Minimum diameter (torsion only)',f1(d)+' mm'],['Next step','Round up to a standard size']]}},
 {id:'bm',s:'Beam',t:'Beam with a load at the centre',fig:'cbeam',cap:'Simply supported beam with a central point load.',f:[['W','Load W (N)',2000],['L','Span L (mm)',800],['b','Width b (mm)',40],['h','Depth h (mm)',60],['E','Young\'s modulus E (GPa)',200]],
- o:v=>{if(!(v.L>0&&v.b>0&&v.h>0&&v.E>0))return null;const M=v.W*v.L/4,I=v.b*Math.pow(v.h,3)/12,s=M*(v.h/2)/I,dl=v.W*Math.pow(v.L,3)/(48*v.E*1000*I);return[['Max moment M = W L ÷ 4',f1(M/1000)+' N·m'],['Second moment I = b h³ ÷ 12',f1(I,0)+' mm⁴'],['Max stress σ = M (h/2) ÷ I',f1(s)+' MPa'],['Max deflection δ = W L³ ÷ (48 E I)',dl.toFixed(3)+' mm']]}},
+ o:v=>{if(!(v.L>0&&v.b>0&&v.h>0))return 'Enter a span, width and depth above 0.';if(!(v.E>0))return 'Enter a Young\'s modulus above 0.';if(!(v.W>=0))return 'Enter a load of 0 or more.';const M=v.W*v.L/4,I=v.b*Math.pow(v.h,3)/12,s=M*(v.h/2)/I,dl=v.W*Math.pow(v.L,3)/(48*v.E*1000*I);return[['Max moment M = W L ÷ 4',f1(M/1000)+' N·m'],['Second moment I = b h³ ÷ 12',f1(I,0)+' mm⁴'],['Max stress σ = M (h/2) ÷ I',f1(s)+' MPa'],['Max deflection δ = W L³ ÷ (48 E I)',dl.toFixed(3)+' mm']]}},
 {id:'mr',s:'Removal rate',t:'Material removal rate and cutting time',fig:'cmrr',cap:'Cross-section of a milling cut.',f:[['ae','Width of cut ae (mm)',8],['ap','Depth of cut ap (mm)',3],['vf','Table feed vf (mm/min)',600],['len','Length of cut (mm)',200]],
- o:v=>{if(!(v.vf>0))return null;const mrr=v.ae*v.ap*v.vf/1000;return[['MRR = ae × ap × vf',f1(mrr)+' cm³/min'],['Cutting time = length ÷ vf',f1(v.len/v.vf*60,0)+' s']]}}
+ o:v=>{if(!(v.ae>0&&v.ap>0))return 'Enter a width and a depth of cut above 0.';if(!(v.vf>0&&v.len>0))return 'Enter a table feed and a length of cut above 0.';const mrr=v.ae*v.ap*v.vf/1000;return[['MRR = ae × ap × vf',f1(mrr)+' cm³/min'],['Cutting time = length ÷ vf',f1(v.len/v.vf*60,0)+' s']]}}
 ];
 const calcFld=(c,[id,l,v,s,x])=>{x=x||{};const o=x.only?` data-only="${x.only.join(' ')}"`:'';return x.sel?`<label${o}>${l}<select id="${c.id}_${id}">${x.sel.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select></label>`:`<label${o}>${l}<input id="${c.id}_${id}" type="number" inputmode="decimal" step="${s||'any'}" min="${'min' in x?x.min:0}" value="${v}"></label>`};
 const calcHtml=c=>`<div class="calc" id="k-${c.id}"><h4>${c.t}</h4>${c.an?`<div class="fig canim" data-c="${c.id}"><button type="button" class="playb" aria-label="Play the ${c.s} animation">&#9654; See it work</button><div class="cv"></div><small>${c.cap}</small></div>`:`<div class="fig">${FIG[c.fig]()}<small>${c.cap}</small></div>`}<form onsubmit="return false">${c.f.map(f=>calcFld(c,f)).join('')}</form><dl class="out" id="${c.id}_out"></dl></div>`;
@@ -2567,8 +2567,8 @@ const DLHTML="<h3>CAD tutorials</h3><p class=\"sub\">Step-by-step decks from the
 
 /* ================= Hub (all slides) ================= */
 (function(){
-  const N=SLIDES.length,STEP=Math.PI*2/N,has3d=typeof THREE!=='undefined';
-  let inited=false,running=false,renderer,scene,camera,items=[],idx=0,tgt=0,cur=0,Rr=4.6,ray;
+  const N=SLIDES.length,STEP=Math.PI*2/N;
+  let has3d=typeof THREE!=='undefined',inited=false,running=false,renderer,scene,camera,items=[],idx=0,tgt=0,cur=0,Rr=4.6,ray;
   const mk=(c,m=.5,r=.4)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
   const edge=(m,o=.35)=>{m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),new THREE.LineBasicMaterial({color:0x46d7ff,transparent:true,opacity:o})));return m};
   const box=(w,h,d,c,x=0,y=0,z=0)=>{const m=edge(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mk(c,.2,.6)),.2);m.position.set(x,y,z);return m};
@@ -2653,7 +2653,8 @@ const DLHTML="<h3>CAD tutorials</h3><p class=\"sub\">Step-by-step decks from the
     ui();
     if(!has3d)return;
     const cv=$('hubCanvas');
-    renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){has3d=false;return}
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07101e,10,20);
     camera=new THREE.PerspectiveCamera(40,1,.1,60);ray=new THREE.Raycaster();
     scene.add(new THREE.AmbientLight(0x8aa4b8,.8));
@@ -2734,7 +2735,7 @@ const DLHTML="<h3>CAD tutorials</h3><p class=\"sub\">Step-by-step decks from the
   if(RM||typeof THREE==='undefined'){closeIntro();return}
 
   const canvas=$('stage');
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){closeIntro();return}
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(40,1,.1,100);
