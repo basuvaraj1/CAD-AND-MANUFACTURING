@@ -10,8 +10,8 @@
   "scope": "/CAD-AND-MANUFACTURING/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#080d18",
-  "theme_color": "#081120",
+  "background_color": "#ffffff",
+  "theme_color": "#0d1f3c",
   "categories": [
     "education",
     "productivity"

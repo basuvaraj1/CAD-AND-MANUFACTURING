@@ -1,5 +1,15 @@
-CAD & Manufacturing - 3D Engineering Hub
+CAD & Manufacturing - mechanical engineering website
 
-Open index.html. It starts with a 3D gear-train intro, then a 3D hub of nine slides: Design, Manufacturing, Quality, Calculation, Notes, CAD Tutorials, Interview, Downloads and Connect. Each slide opens a full page with labelled diagrams. On the Design slide, tap a machine concept image (lathe, milling machine, press, pump, conveyor, crane, robot arm or engine) to watch it work, step by step. The Manufacturing slide works the same way for its 9 process images (casting, forging, sheet metal, turning, milling, drilling, welding, 3D printing and heat treatment), and so does the Quality slide for its 9 tools and tests (vernier caliper, micrometer, dial indicator, go/no-go gauge, CMM, hardness test, dye penetrant test, ultrasonic test and control chart). The Manufacturing slide also has an Instruments button: tap it to see pictures of 26 mechanical measuring instruments, from the steel rule and vernier caliper to the bore gauge, slip gauges, sine bar and torque wrench, and tap any picture to open it large with its range, least count, how to use it and a tip. On CAD Tutorials, tap the injection mould picture to watch one moulding cycle, and tap any of the 8 moulding defect pictures (short shot, flash, sink marks, warpage, weld lines, voids, burn marks and flow lines) to watch the defect form, with its causes and fixes. Notes has a GD&T note for each symbol, with its tolerance zone drawn out. Interview has 93 interview questions with model answers in 11 topics, with search and a random practice question. Calculation has ten working calculators: pneumatic and hydraulic cylinders, lathe RPM, spindle speed for milling and drilling, feed rate and cutting time, gear train, stress, shaft, beam and material removal rate. Tap the diagram on the cylinder, RPM, spindle speed and feed calculators to watch it move with your numbers. It also has a table of typical cutting speeds. Downloads links the PPTX and PDF files in this folder, and Connect has the Instagram and Facebook links.
+index.html            Page shell (header, search, menu, footer)
+css/site.css          All styling
+js/content.js         Diagrams, simulations, GD&T notes, interview questions, first 11 calculators
+js/calculators.js     43 more calculators, unit converter
+js/subjects.js        18 mechanical engineering subjects
+js/quiz.js            Quiz questions
+js/app.js             Pages, navigation, search, quiz, hire form, 3D home page
+js/three.min.js       three.js r128 (MIT licence)
+fonts/                Archivo typeface (SIL Open Font Licence, see OFL.txt)
+service-worker.js     Lets the site work offline
 
-Needs internet for the three.js library and Google Fonts. Keep the PPTX and PDF files, facebook-updates.html, workshop-logo.jpg, manifest.json, service-worker.js and the icons folder next to index.html. The site can be installed as an app from the browser.
+When you change a css or js file, raise the number after ?v= in index.html and in CACHE_NAME in service-worker.js.
+Keep the PPTX and PDF files next to index.html.
