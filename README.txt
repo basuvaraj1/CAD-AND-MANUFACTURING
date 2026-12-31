@@ -6,6 +6,7 @@ js/content.js         Diagrams, simulations, GD&T notes, interview questions, fi
 js/calculators.js     43 more calculators, unit converter
 js/subjects.js        18 mechanical engineering subjects
 js/quiz.js            Quiz questions
+js/videos.js          YouTube videos shown in each subject
 js/app.js             Pages, navigation, search, quiz, hire form, 3D home page
 js/three.min.js       three.js r128 (MIT licence)
 fonts/                Archivo typeface (SIL Open Font Licence, see OFL.txt)

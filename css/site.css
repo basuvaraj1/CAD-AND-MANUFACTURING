@@ -259,3 +259,8 @@ dialog::backdrop{background:rgba(13,31,60,.55)}
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))}.menu a{padding:.85rem 1.2rem;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}.menu a:hover{background:#f3f6fc;color:var(--blue)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.bar,.dock,.toc,.acts,.titleblock{display:none}}
+
+/* YouTube videos in subjects */
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:1.4rem;margin:.8rem 0 1.2rem}.vids article{min-width:0}.vids h3{font-size:1.05rem;margin:.5rem 0 0}
+.vids a{position:relative;display:block}.vids img,.vids iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:0;background:var(--ink)}.vids .tall iframe{aspect-ratio:9/16;max-height:80vh}
+.vids i{position:absolute;inset:0;margin:auto;width:3.4rem;height:3.4rem;border-radius:50%;background:var(--yellow);color:var(--ink);font-style:normal;font-size:1.3rem;display:grid;place-items:center}.vids small{position:absolute;right:.5rem;bottom:.5rem;padding:.1rem .4rem;background:var(--ink);color:#fff}
