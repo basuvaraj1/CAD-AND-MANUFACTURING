@@ -264,3 +264,8 @@ dialog::backdrop{background:rgba(13,31,60,.55)}
 .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:1.4rem;margin:.8rem 0 1.2rem}.vids article{min-width:0}.vids h3{font-size:1.05rem;margin:.5rem 0 0}
 .vids a{position:relative;display:block}.vids img,.vids iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:0;background:var(--ink)}.vids .tall iframe{aspect-ratio:9/16;max-height:80vh}
 .vids i{position:absolute;inset:0;margin:auto;width:3.4rem;height:3.4rem;border-radius:50%;background:var(--yellow);color:var(--ink);font-style:normal;font-size:1.3rem;display:grid;place-items:center}.vids small{position:absolute;right:.5rem;bottom:.5rem;padding:.1rem .4rem;background:var(--ink);color:#fff}
+
+/* Books */
+.book{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:2rem;margin:1.4rem 0 2rem}.book h2{margin-top:0}.book .price{font-size:1.8rem;font-weight:700;margin:.2rem 0 .8rem}
+.cover{aspect-ratio:1/1.41;align-self:start;padding:1.3rem;background:var(--ink);color:#fff;border-bottom:.6rem solid var(--yellow)}.cover small{display:block;color:var(--yellow);margin-bottom:.8rem}.cover b{font-size:1.25rem;line-height:1.25}
+@media(max-width:600px){.book{grid-template-columns:1fr}.cover{width:11rem}.cover b{font-size:1.05rem}}
