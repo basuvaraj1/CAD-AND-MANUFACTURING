@@ -3,6 +3,10 @@
 const main=$('dBody'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
 const store={get(k){try{return JSON.parse(localStorage.getItem('cm-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('cm-'+k,JSON.stringify(v))}catch(e){}}};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+/* Search: same result for US and UK spelling, short forms and joined or hyphenated words (gcode, g-code, G code). */
+const ALT=[['mold','mould'],['center','centre'],['color','colour'],['alumini?um','aluminium'],['fiber','fibre'],['micrometre','micrometer'],['gage|guage','gauge'],['toler[ea]nce','tolerance'],['feedrate','feed rate'],['v-belt','v belt'],['mrr\\b','removal rate'],['fos\\b','factor of safety'],['gdt\\b|gd and t\\b','gd&t']].map(([a,b])=>[new RegExp('\\b(?:'+a+')','g'),b]);
+const norm=s=>ALT.reduce((t,[a,b])=>t.replace(a,b),s.toLowerCase());
+const matcher=q=>{const n=norm(q.trim()),w=n.split(/\s+/),j=n.replace(/[^a-z0-9]/g,''),re=j.length>2&&new RegExp('\\b'+[...j].join('[^a-z0-9]*'));return k=>w.every(y=>k.includes(y))||!!re&&re.test(k)};
 const old=n=>SLIDES.find(s=>s.name===n).html().replace('<h2>','<h1 tabindex="-1">').replace('</h2>','</h1>');
 const wrap=(t,l,b,c)=>`${c||''}<h1 tabindex="-1">${t}</h1><p class="lead">${l}</p>${b}`;
 
@@ -66,7 +70,7 @@ const booksPage=()=>wrap('Books','PDF eBooks you can keep on your phone. The not
 /* ----- Sections ----- */
 const S=[
  {id:'subjects',t:'Subjects',d:'Strength of materials to CNC: ideas, formulas and mistakes',n:SUBJECTS.length+' subjects',list:subList,one:x=>{const s=SUBJECTS.find(y=>y.id===x);return s&&{t:s.t,h:subOne(s),toc:1}}},
- {id:'calculators',t:'Calculators',d:'Machining, strength, moulding, hydraulics, thermal and cost',n:CALCS.length+' calculators',list:calcList,wire:()=>{const q=$('cq');q.oninput=()=>{const w=q.value.trim().toLowerCase();let n=0;$('cidx').querySelectorAll('section').forEach(s=>{let k=0;const g=s.querySelector('h2').textContent.toLowerCase();s.querySelectorAll('a').forEach(a=>{const o=!w||g.includes(w)||a.textContent.toLowerCase().includes(w);a.hidden=!o;if(o)k++});s.hidden=!k;n+=k});$('cnone').hidden=n>0}},one:x=>{const c=CALCS.find(y=>y.id===x);return c&&{t:c.t,h:calcOne(c),wire:()=>wireCalc(c)}}},
+ {id:'calculators',t:'Calculators',d:'Machining, strength, moulding, hydraulics, thermal and cost',n:CALCS.length+' calculators',list:calcList,wire:()=>{const q=$('cq');q.oninput=()=>{const ok=matcher(q.value);let n=0;$('cidx').querySelectorAll('section').forEach(s=>{let k=0;const g=ok(norm(s.querySelector('h2').textContent));s.querySelectorAll('a').forEach(a=>{const o=g||ok(norm(a.textContent));a.hidden=!o;if(o)k++});s.hidden=!k;n+=k});$('cnone').hidden=n>0}},one:x=>{const c=CALCS.find(y=>y.id===x);return c&&{t:c.t,h:calcOne(c),wire:()=>wireCalc(c)}}},
  {id:'simulations',t:'Simulations',d:'Machines, processes and defects that move',n:NSIM+' simulations',list:simPage,toc:1},
  {id:'design',t:'Design',d:'Design process, machines, elements and mechanisms',n:MACH.length+ELEM.length+' machines and elements',list:()=>old('Design'),toc:1},
  {id:'manufacturing',t:'Manufacturing',d:'Casting to finishing, plus the instrument gallery',n:PROC.length+' processes',list:()=>old('Manufacturing'),toc:1},
@@ -82,7 +86,7 @@ const S=[
 const PARTS=S.slice(0,12);
 function wireShare(){const b=$('shareBtn');if(b)b.onclick=async()=>{const u=location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:'CAD & Manufacturing',url:u});else $('shareMsg').textContent=await copy(u)?' Link copied.':' Copy the address from the browser bar.'}catch(e){}}}
 function wireIv(){const q=$('ivQ'),all=[...main.querySelectorAll('details.qa')],secs=[...main.querySelectorAll('.ivt')],vis=()=>all.filter(d=>!d.hidden);
- q.oninput=()=>{const t=q.value.trim().toLowerCase();let n=0;all.forEach(d=>{const ok=!t||d.textContent.toLowerCase().includes(t);d.hidden=!ok;if(ok)n++});secs.forEach(s=>s.hidden=!s.querySelector('details.qa:not([hidden])'));$('ivNone').hidden=n>0;$('ivCount').textContent=t?n+' of '+all.length+' questions match':all.length+' questions in '+secs.length+' topics'};
+ q.oninput=()=>{const t=q.value.trim(),hit=matcher(t);let n=0;all.forEach(d=>{const ok=hit(norm(d.textContent));d.hidden=!ok;if(ok)n++});secs.forEach(s=>s.hidden=!s.querySelector('details.qa:not([hidden])'));$('ivNone').hidden=n>0;$('ivCount').textContent=t?n+' of '+all.length+' questions match':all.length+' questions in '+secs.length+' topics'};
  $('ivOpen').onclick=()=>vis().forEach(d=>d.open=true);$('ivShut').onclick=()=>all.forEach(d=>d.open=false);
  $('ivRand').onclick=()=>{const v=vis();if(!v.length)return;all.forEach(d=>{d.classList.remove('pick');d.open=false});const d=v[Math.floor(Math.random()*v.length)];d.classList.add('pick');d.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});d.querySelector('summary').focus({preventScroll:true})}}
 
@@ -163,15 +167,15 @@ function route(){
 main.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 
 /* ----- Search and menu ----- */
-let IX=null;const index=()=>{const a=[],p=(t,w,h,k='')=>a.push({t:plain(t),w,h:'#/'+h,k:(plain(t)+' '+plain(k)+' '+w).toLowerCase()});
+let IX=null;const index=()=>{const a=[],p=(t,w,h,k='')=>a.push({t:plain(t),w,h:'#/'+h,k:norm(plain(t)+' '+plain(k)+' '+w)});
  S.forEach(s=>p(s.t,'Section',s.id,s.d));CALCS.forEach(c=>p(c.t,'Calculator','calculators/'+c.id,c.d+' '+(c.s||'')+' '+c.f.map(f=>f[1]).join(' ')));
  SUBJECTS.forEach(s=>{p(s.t,'Subject','subjects/'+s.id,s.d);s.tp.forEach(([h,x])=>p(h,s.t,'subjects/'+s.id+'/s-ideas',x));s.fx.forEach(([n,f])=>p(n+': '+f,s.t,'subjects/'+s.id+'/s-formulas'));if(s.tb)s.tb.r.forEach(r=>p(r.join(', '),s.t,'subjects/'+s.id+'/s-table'))});
  Object.entries(VIDEOS).forEach(([k,v])=>v.forEach(([,t])=>p(t,'Video',k==='interview'?'interview/s-videos':'subjects/'+k+'/s-videos')));
  SIMG.forEach(([t,x])=>x.forEach(i=>p(nameOf[i],'Simulation','simulations/sim-'+i)));MACH.forEach(m=>p(m.t,'Design','design/m-'+m.id,m.sum));ELEM.forEach(m=>p(m.t,'Design','design/e-'+m.id,m.sum));PROC.forEach(m=>p(m.n,'Manufacturing','manufacturing/p-'+m.id,m.sum));[...TOOLS,...NDT].forEach(m=>p(m.t,'Quality','quality/q-'+m.id,m.sum));
  INST.I.forEach(m=>p(m.n,'Instrument','manufacturing/instruments',m.what));GDT.forEach(m=>p(m.t,'GD&T note','notes/g-'+m.id,m.sum));[['Limits and fits','n-fits'],['Metric threads','n-thread'],['Stress-strain and materials','n-ssc'],['Surface roughness','n-rough'],['Drawing views and projection','n-ortho']].forEach(([t,i])=>p(t,'Notes','notes/'+i));
  DEFECTS.forEach(m=>p(m.t,'Moulding defect','cad/c-'+m.id,m.sum));IVQ.forEach(t=>t.q.forEach(([q],j)=>p(q,'Interview','interview/iv-'+t.id+'-'+(j+1))));const d=document.createElement('div');d.innerHTML=DLHTML;d.querySelectorAll('h4').forEach(h=>p(h.innerHTML,'Download','downloads'));return a};
-function find(){const q=$('sq').value.trim().toLowerCase(),r=$('sres');IX=IX||index();if(q.length<2){r.innerHTML='<p>Search calculators, subjects, formulas, G codes, instruments and interview questions.</p>';return}
- const w=q.split(/\s+/),m=IX.map(x=>{if(!w.every(y=>x.k.includes(y)))return null;const t=x.t.toLowerCase();return[x,(t===q?12:0)+(t.startsWith(q)?5:0)+(w.every(y=>t.includes(y))?4:0)+(x.w==='Calculator'?6:0)]}).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,30);
+function find(){const q=norm($('sq').value.trim()),r=$('sres');IX=IX||index();if(q.length<2){r.innerHTML='<p>Search calculators, subjects, formulas, G codes, instruments and interview questions.</p>';return}
+ const w=q.split(/\s+/),ok=matcher(q),m=IX.map(x=>{if(!ok(x.k))return null;const t=norm(x.t);return[x,(t===q?12:0)+(t.startsWith(q)?5:0)+(w.every(y=>t.includes(y))?4:0)+(x.w==='Calculator'?6:0)]}).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,30);
  r.innerHTML=m.length?m.map(([x])=>`<a href="${x.h}">${esc(x.t)}<span>${esc(x.w)}</span></a>`).join(''):'<p>Nothing matches that. Try one word, such as gear or pressure.</p>'}
 $('sq').oninput=find;$('sq').onkeydown=e=>{if(e.key==='Enter'){const a=$('sres').querySelector('a');if(a){location.hash=a.getAttribute('href');$('search').close()}}};
 $('sres').onclick=e=>{if(e.target.closest('a'))$('search').close()};
