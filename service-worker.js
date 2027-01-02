@@ -1,4 +1,4 @@
-const CACHE_NAME = "cad-manufacturing-v16";
+const CACHE_NAME = "cad-manufacturing-v18";
 const APP_FILES = ["./", "./index.html", "./css/site.css", "./fonts/archivo.woff2", "./js/content.js", "./js/calculators.js", "./js/subjects.js", "./js/quiz.js", "./js/videos.js", "./js/app.js", "./js/three.min.js", "./workshop-logo.jpg", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

@@ -158,7 +158,7 @@ G80 G00 Z50 M09
 M05
 G28 G91 Z0
 G90 M30</pre><p class="note">Work zero is at the lower left corner of the top face. Codes differ between controls, so check your machine manual, then simulate and dry run before cutting.</p>`,
- mis:['Forgetting the decimal point. On some controls X10 means 0.010 mm.','Calling the wrong H offset after a tool change.','Leaving G91 active at the start of the next program.'],calcs:['rp','sp','fd','cp','mr','ra','td','ix'],sim:['mill','lathe','drilling']},
+ mis:['Forgetting the decimal point. On some controls X10 means 0.010 mm.','Calling the wrong H offset after a tool change.','Leaving G91 active at the start of the next program.'],calcs:['rp','sp','fd','cp','mr','ra','td','ix'],sim:['updown','mill','lathe','drilling']},
 {id:'metrology',t:'Metrology and quality control',d:'Measuring, fits, gauges, SPC and quality tools.',fig:'fits',cap:'Hole and shaft tolerance zones for three fits.',tp:[
  ['Accuracy and precision','Accuracy is closeness to the true value. Precision is closeness of repeated readings. Calibration corrects accuracy, not precision.'],
  ['Choosing an instrument','Pick one that reads to about a tenth of the tolerance. Measure at 20 °C, with clean faces and light, steady pressure.'],
