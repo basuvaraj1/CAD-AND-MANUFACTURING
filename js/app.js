@@ -11,7 +11,7 @@ const old=n=>SLIDES.find(s=>s.name===n).html().replace('<h2>','<h1 tabindex="-1"
 const wrap=(t,l,b,c)=>`${c||''}<h1 tabindex="-1">${t}</h1><p class="lead">${l}</p>${b}`;
 
 /* ----- Simulations ----- */
-const nameOf={mould:'Injection mould cycle'},SIMG=[['Machines',MACH.map(m=>(nameOf[m.id]=m.t,m.id))],['Manufacturing processes',PROC.map(p=>(nameOf[p.id]=p.n,p.id))],['Measuring and testing',[...TOOLS,...NDT].map(m=>(nameOf[m.id]=m.t,m.id))],['Injection moulding',['mould',...DEFECTS.map(d=>(nameOf[d.id]=d.t,d.id))]]].map(([t,a])=>[t,a.filter(i=>MANIM[i])]);
+const nameOf={mould:'Injection mould cycle',updown:'Climb (down) and conventional (up) milling'},SIMG=[['Machines',MACH.map(m=>(nameOf[m.id]=m.t,m.id))],['Manufacturing processes',[...PROC.map(p=>(nameOf[p.id]=p.n,p.id)),'updown']],['Measuring and testing',[...TOOLS,...NDT].map(m=>(nameOf[m.id]=m.t,m.id))],['Injection moulding',['mould',...DEFECTS.map(d=>(nameOf[d.id]=d.t,d.id))]]].map(([t,a])=>[t,a.filter(i=>MANIM[i])]);
 const LIVE=CALCS.filter(c=>c.an),NSIM=SIMG.reduce((n,g)=>n+g[1].length,0)+LIVE.length,NIV=IVQ.reduce((n,t)=>n+t.q.length,0),NQ=QUIZ.reduce((n,t)=>n+t.q.length,0);
 const simFig=id=>`<div class="fig anim" data-anim="${id}"><button type="button" class="playb" aria-label="Play the ${nameOf[id]} simulation">&#9654; Play</button>${snapA(id,MANIM[id].dur*.45)}</div>`;
 const simCard=id=>`<article id="sim-${id}">${simFig(id)}<h3>${nameOf[id]}</h3></article>`;

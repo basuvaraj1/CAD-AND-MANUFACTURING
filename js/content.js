@@ -1184,6 +1184,38 @@ const MANIM=(()=>{
     mvL(K,'em',181,125+dz,253,122);mvL(K,'wk',238+dx,146,303,140);mvL(K,'tt',280+dx,163,303,182);
   }};
 
+  /* ---------- Climb and conventional milling ---------- */
+  /* Six teeth and a 60 degree arc of cut, so one tooth is always cutting. Feed per tooth is drawn large so the chip can be seen. */
+  const UD={R:44,f:9,y:72,x:[88,314]};
+  M.updown={dur:20,steps:[[0,'Slow motion. Both cutters turn the same way. Only the feed direction of the work is different.'],[4,'Left, climb (down) milling: the work moves the same way as the cutting tooth. The chip starts thick and ends thin.'],[8,'Right, conventional (up) milling: the work moves against the tooth. The tooth rubs first, then the chip gets thicker.'],[12,'With the cutter above the work, climb milling pushes the work down. Conventional milling tries to lift it, so clamp it well.'],[16,'Use climb milling on a rigid CNC for a better finish. Use conventional milling on an old machine with play (backlash) in the feed screw.']],
+  build:()=>{const id='ud'+Math.random().toString(36).slice(2,8),q=a=>a*Math.PI/180,
+    teeth=Array.from({length:6},(_,i)=>[[44,0],[28,4],[28,-38],[39,-14]].map(([r,a])=>`${n(r*Math.cos(q(i*60+a)))},${n(r*Math.sin(q(i*60+a)))}`)).map(t=>[t[2],t[3],t[0],t[1]].join(' ')).join(' ');
+    return svg('Climb milling and conventional milling side by side, with the chip each one makes',
+    ['Climb (down) milling','Conventional (up) milling'].map((h,i)=>{const cx=UD.x[i],l=i?216:6,d=i?1:-1;return T2(l+99,16,h,'middle',12.5,600)+
+     `<clipPath id="${id+i}"><rect x="${l}" y="20" width="198" height="126"/></clipPath><g clip-path="url(#${id+i})">`+Pk('w'+i,'','o sky')+Pk('g'+i,'','o thin')+Pk('h'+i,'','o hot')+'</g>'+
+     `<g transform="translate(${cx} ${UD.y})"><g data-k="c${i}">${P(teeth)}</g>${C(0,0,4,'dk')}</g>`+RA(cx,UD.y,17,200,340)+
+     A(l+99-d*16,132,l+99+d*22,132)+T2(l+99-d*22,136,'Work feed',i?'end':'start',11,600)+
+     G('f'+i,(i?A(238,114,238,76)+T2(246,62,'Lifts'):A(168,64,168,104)+T2(168,56,'Pushes down')))+
+     P(i?'250,186 380,164 380,186':'40,164 40,186 170,186','hot')+Pk('m'+i,'','curve')+
+     T2(l+99,204,i?'Chip starts thin, ends thick':'Chip starts thick, ends thin','middle',11.5,600)}).join('')+
+    Ln(210,24,210,206,'thin')+T2(210,222,'Chip shape is drawn larger. The blue line shows how far the tooth has cut.','middle',10.5))},
+  frame(t,K){
+    const s=fr(t),{R:r,f,y}=UD;
+    UD.x.forEach((cx,i)=>{const d=i?-1:1,l=i?216:6,far=i?l-4:l+202,near=i?l+202:l-4;
+      /* k runs from 0 to 1 along one cut. The part behind the tooth is cut, the part ahead still has the chip on it. */
+      const pt=(k,o)=>{const a=(i?k:1-k)*Math.PI/3;return `${n(cx+d*(r*Math.sin(a)+f*(k-s-o)))} ${n(y+r*Math.cos(a))}`};
+      const ks=Array.from({length:21},(_,j)=>j/20),done=ks.filter(k=>k<s).concat(s),left=[s].concat(ks.filter(k=>k>s));
+      const now=done.map(k=>pt(k,0)).concat(left.map(k=>pt(k,0))),edge=i?now:now.slice().reverse();
+      K['w'+i].setAttribute('d',`M${near} 146V116L${edge.join('L')}L${far} 94V146Z`);
+      /* The chip ends along the face of the tooth, so its outer edge starts where that face meets the last cut. */
+      const a=(i?s:1-s)*Math.PI/3,k2=cl(s-d*Math.asin(f*Math.cos(a)/r)*3/Math.PI),last=[k2].concat(ks.filter(k=>k>k2));
+      K['h'+i].setAttribute('d','M'+left.map(k=>pt(k,0)).concat(last.reverse().map(k=>pt(k,1))).join('L')+'Z');
+      let g='';for(let x=l-20+(i?1:-1)*(t*f%20)+(i?0:20);x<l+220;x+=20)g+=`M${n(x)} 120v6`;K['g'+i].setAttribute('d',g);
+      K['c'+i].setAttribute('transform',`rotate(${n(30+60*s)})`);
+      const mx=(i?250:40)+130*s,top=i?186-22*s:164+22*s;K['m'+i].setAttribute('d',`M${n(mx)} ${n(top-4)}V190`);
+      op(K['f'+i],t>=12&&t<16?1:0)});
+  }};
+
   /* ---------- Hydraulic press ---------- */
   M.press={dur:11,steps:[[0,'The pump starts and pushes oil along the pipe to the top of the cylinder.'],[1,'Oil fills the cylinder above the piston and drives the ram and platen down.'],[4,'The platen meets the part. Pressure rises and the force F = p × A squeezes it into the die.'],[5.8,'The relief valve caps the pressure while the press holds.'],[6.8,'The valve reverses the flow, oil goes back to the tank and the ram returns.'],[10,'The pressed part is taken out.']],
   build:()=>svg('Hydraulic press working: oil pressure drives the ram down onto the part',
